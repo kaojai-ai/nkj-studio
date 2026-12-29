@@ -1,6 +1,6 @@
 import {actionKey,canonical,extremes,canTalk,introductions,introCode,isTalking} from "./expressions.js";
 import {prepareAudio,readVoice,readIntro,startVoice,pauseVoice,voiceClock} from "./voice.js";
-import {SIGNAL_STATES,SIGNAL_SECONDS,signalLevel} from "./antenna.js";
+import {SIGNAL_STATES,SIGNAL_SECONDS,signalLevel,patternFor,MAX_BEATS} from "./antenna.js";
 import {gunzipSync} from "fflate";
 import {$,all,pressed,rangeFill,clipIcon,initIcons,updateIcon,nice,notify} from "./common.js";
 import {StudioScene,loadModel,disposeModel} from "./scene.js";
@@ -53,6 +53,8 @@ function focus(){
   updateIcon($("expand"),on?"contract":"expand");
 }
 function setPlaying(on){
+  view.signalSolo=false;
+  $("signalSolo").checked=false;
   pauseVoice();
   playing=Boolean(on&&view.duration);
   if(playing&&view.activeVoice&&!view.busy)startVoice(view.activeVoice,view.time,+$("speed").value,repeat);
@@ -127,6 +129,7 @@ function pickAction(entry,autoplay=true){
 
 function filterActions(next){
   group=next;
+  $("voice").hidden=next!=="talk"||$("filter").hidden;
   styleActive("[data-group]","group",next);
   let visible=0;
   for(const button of all(".action")){
@@ -168,8 +171,7 @@ function renderActions(kept){
 
 function renderVoicePanel(){
   const {custom,current,clips,speech}=view.model;
-  $("voice").hidden=custom||!clips.some(isTalking);
-  if($("voice").hidden){
+  if(custom||!clips.some(isTalking)){
     $("captions").hidden=true;$("waveform").hidden=true;
     return;
   }
@@ -321,24 +323,73 @@ function renderFace(){
 }
 
 function syncSignal(){
-  const level=Math.round(view.signalLevel*100);
   const color=view.activeSignal!=="off";
   document.querySelector('[data-tab="signal"]').classList.toggle("lit",color);
   if(currentTab!=="signal")return;
-  $("signalValue").textContent=color?level+"%":"Off";
+  $("signalValue").textContent=color?Math.round(view.signalLevel*100)+"%":"Off";
   $("signalValue").classList.toggle("lit",color);
-  $("signalClock").textContent=view.signalTime.toFixed(2)+" / 4.00 s";
-  $("phase").value=view.signalTime;
-  rangeFill($("phase"));
+  $("lightTrace").style.setProperty("--phase",100*view.signalTime/SIGNAL_SECONDS+"%");
+  $("signalSolo").checked=view.signalSolo;
 }
+
+function drawRhythm(){
+  const pattern=view.signalPattern;
+  const settings=view.signalSettings;
+  $("pulseLayout").hidden=!pattern;
+  $("lightTrace").classList.toggle("rainbow",view.activeSignal==="rainbow");
+  $("signalClock").textContent=view.signalPeriod.toFixed(2)+" s";
+  if(!pattern)return;
+  const points=Array.from({length:301},(_,x)=>{
+    const value=signalLevel(view.activeSignal,x*SIGNAL_SECONDS/300,settings);
+    return x+","+(37-32*value).toFixed(2);
+  });
+  $("lightCurve").setAttribute("points",points.join(" "));
+  const row=$("beats");
+  row.replaceChildren();
+  for(const [index,mark] of Array.from(pattern).entries()){
+    const btn=document.createElement("button");
+    const short=mark===".";
+    btn.dataset.beat=short?"short":"long";
+    btn.title="Beat "+(index+1)+": "+btn.dataset.beat+". Switch to "+(short?"long":"short");
+    btn.setAttribute("aria-label",btn.title);
+    btn.onclick=()=>{
+      editPattern(pattern.slice(0,index)+(short?"-":".")+pattern.slice(index+1));
+      row.children[index].focus({preventScroll:true});
+    };
+    row.append(btn);
+  }
+  $("shortBeat").disabled=$("longBeat").disabled=pattern.length>=MAX_BEATS;
+  $("undoBeat").disabled=pattern.length<=1;
+  $("resetRhythm").disabled=pattern===patternFor(view.activeSignal);
+}
+
 function renderSignal(){
   document.querySelector('[data-tab="signal"]').hidden=!view.model.signal;
   styleActive("[data-signal]","signal",view.activeSignal);
+  styleActive("[data-rate]","rate",String(view.signalSpeed));
+  styleActive("[data-style]","style",view.signalStyle);
   $("signalControls").hidden=!view.pulsing;
   $("haloControls").hidden=view.activeSignal==="off";
   $("haloOpacity").oninput();
+  drawRhythm();
   syncSignal();
 }
+
+// The light may loop on a held pose. Changing a light setting never starts
+// a voice, seeks a recording or changes the speed of the body.
+function startPattern(state,phase=0){
+  view.setSignal(state,phase);
+  if(!view.duration)setPlaying(false);
+  view.signalSolo=view.pulsing&&!playing;
+  configureTimeline();
+  renderSignal();
+  timeline();
+}
+function editPattern(pattern){
+  view.signalPatterns.set(view.activeSignal,pattern);
+  startPattern(view.activeSignal);
+}
+
 function bindSignal(){
   $("haloOpacity").oninput=()=>{
     $("haloValue").textContent=$("haloOpacity").value+"%";
@@ -348,34 +399,30 @@ function bindSignal(){
   for(const signal of SIGNAL_STATES){
     const btn=document.createElement("button");
     btn.dataset.signal=signal.id;
-    const points=Array.from({length:161},(_,i)=>i/160*80+","+(22-19*signalLevel(signal.id,i/160*SIGNAL_SECONDS)));
-    btn.innerHTML='<i aria-hidden="true"></i><span><strong>'+signal.name+'</strong><small>'+signal.description+
-      '</small></span><svg aria-hidden="true" viewBox="0 0 80 26"><path d="M0 22H80" stroke="currentColor" opacity=".22" stroke-dasharray="2 2"/><polyline fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" points="'+points.join(" ")+'"/></svg>';
-    btn.onclick=()=>{
-      const start=playing||(!view.bodyLength&&!reduceMotion);
-      view.setSignal(signal.id,start?0:signal.peak);
-      configureTimeline();
-      setPlaying(start);
-      renderSignal();timeline();
-    };
+    const dot=document.createElement("i");
+    dot.setAttribute("aria-hidden","true");
+    btn.append(dot,signal.name);
+    btn.onclick=()=>startPattern(signal.id);
     $("states").append(btn);
   }
-  $("phase").oninput=()=>{
-    const phase=+$("phase").value;
-    setPlaying(false);view.setSignal(view.activeSignal,phase);
-    syncSignal();
-    if(phase===SIGNAL_SECONDS){
-      $("phase").value=phase;rangeFill($("phase"));
-      $("signalClock").textContent="4.00 / 4.00 s";
-    }
+  for(const btn of all("[data-rate]"))btn.onclick=()=>{
+    const phase=view.signalTime;
+    view.signalSpeed=Number(btn.dataset.rate);
+    startPattern(view.activeSignal,phase);
   };
-  $("peak").onclick=()=>{
-    setPlaying(false);
-    view.setSignal(view.activeSignal,SIGNAL_STATES.find(s=>s.id===view.activeSignal).peak);
-    syncSignal();
+  for(const btn of all("[data-style]"))btn.onclick=()=>{
+    view.signalStyle=btn.dataset.style;
+    startPattern(view.activeSignal);
   };
-  $("restart").onclick=()=>{
-    view.setSignal(view.activeSignal,0);syncSignal();setPlaying(true);
+  $("shortBeat").onclick=()=>editPattern(view.signalPattern+".");
+  $("longBeat").onclick=()=>editPattern(view.signalPattern+"-");
+  $("undoBeat").onclick=()=>editPattern(view.signalPattern.slice(0,-1));
+  $("resetRhythm").onclick=()=>editPattern(patternFor(view.activeSignal));
+  $("signalSolo").onchange=event=>{
+    const on=event.target.checked;
+    setPlaying(!on);
+    view.signalSolo=on;
+    syncSignal();
   };
 }
 function showModel(model,keep=false){
@@ -506,10 +553,17 @@ function animate(now){
     if(playing){
       let t=voiceClock()??view.time+delta*(+$("speed").value);
       if(t>=view.duration){
-        if(repeat)t%=view.duration;else {t=view.duration;setPlaying(false)}
+        if(repeat){
+          t%=view.duration;
+          // Short recordings can finish before the light does.
+          if(view.activeVoice&&t<view.time)view.signalOffset=(view.signalOffset+view.duration*view.signalSpeed)%SIGNAL_SECONDS;
+        }else {t=view.duration;setPlaying(false)}
       }
       view.setPose(t);timeline();
       if(currentTab==="face")syncFace();
+    }else if(view.signalSolo&&view.pulsing){
+      view.signalOffset=(view.signalOffset+delta*view.signalSpeed)%SIGNAL_SECONDS;
+      view.updateSignal();syncSignal();
     }
     if(spinning)view.rotate(delta*Math.PI/6);
     if(view.dirty)view.draw();

@@ -111,10 +111,11 @@ export function bindExport(view,hooks){
     const shadow=$("shadowExport").checked;
     const turn=$("orbitExport").checked;
     const hold=turn&&$("holdExport").checked;
-    const speed=+$("speed").value,voice=hold?null:view.activeVoice;
-    const seconds=(hold?4:view.duration||4)/speed;
+    const solo=view.pulsing&&view.signalSolo&&!hold;
+    const speed=solo?1:+$("speed").value,voice=hold||solo?null:view.activeVoice;
+    const seconds=solo?view.signalPeriod:(hold?4:view.duration||4)/speed;
     const count=Math.max(1,voice?Math.ceil(seconds*fps-1e-7):Math.round(seconds*fps));
-    return {w,h,bg,shadow,fps,seconds,count,turn,hold,speed,voice};
+    return {w,h,bg,shadow,fps,seconds,count,turn,hold,solo,speed,voice};
   }
   function update(){
     $("problem").textContent="";
@@ -147,6 +148,7 @@ export function bindExport(view,hooks){
     };
     $("summary").textContent=moving&&p.hold
       ?length+". One orbit around the current pose, with the light held at its current brightness."
+      :moving&&p.solo?length+". One silent antenna loop over the current pose."
       :details[type]+(moving&&view.pulsing&&!p.voice?" The body and signal each complete whole cycles.":"");
     const scale=Math.min(1,650/Math.max(p.w,p.h));
     const sample=view.capture({...p,w:Math.max(2,Math.round(p.w*scale)),h:Math.max(2,Math.round(p.h*scale))});
@@ -240,7 +242,9 @@ export function bindExport(view,hooks){
         for(let i=0;i<p.count;i++){
           if(canceled)throw abort();
           const u=i/p.count;
-          if(!p.hold)view.setPose(p.voice?i*p.speed/p.fps:u*view.duration);
+          if(p.solo){
+            view.setSignal(view.activeSignal,u*view.signalPeriod*view.signalSpeed);
+          }else if(!p.hold)view.setPose(p.voice?i*p.speed/p.fps:u*view.duration);
           const canvas=view.capture({...p,yaw:p.turn?u*Math.PI*2:0});
           await writer.add(canvas,i);
           progress("Rendering "+(i+1)+" of "+p.count,(i+1)/p.count);

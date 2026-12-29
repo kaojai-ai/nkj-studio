@@ -1,5 +1,5 @@
 import {
-  createElement, AudioLines, Angry, Frown, Laugh, AlertCircle, Ear, MoveHorizontal, Lightbulb, Camera, Scan, Plus, Minus, ChevronDown, Download, FolderOpen, Maximize, Minimize, Repeat2, X,
+  createElement, Delete, AudioLines, Angry, Frown, Laugh, AlertCircle, Ear, MoveHorizontal, Lightbulb, Camera, Scan, Plus, Minus, ChevronDown, Download, FolderOpen, Maximize, Minimize, Repeat2, X,
   Rotate3d, Move3d, Play, Pause, SkipBack, Clapperboard, Sun, Smile, Box, RotateCcw,
   Wind, Eye, EyeClosed, ArrowUpFromLine, Hand, HandHeart, HandPlatter, HandHelping, Rabbit, Footprints,
   Music2, Heart, PartyPopper, CircleHelp, Pointer, Sparkles, Activity, Waves, ArrowBigUpDash, ScanEye, Zap,
@@ -20,7 +20,7 @@ export function cleanClip(name){
 }
 
 const ui = {
-  audio:AudioLines,bulb:Lightbulb,folder:FolderOpen,download:Download,camera:Camera,down:ChevronDown,minus:Minus,plus:Plus,turn:Rotate3d,
+  delete:Delete,audio:AudioLines,bulb:Lightbulb,folder:FolderOpen,download:Download,camera:Camera,down:ChevronDown,minus:Minus,plus:Plus,turn:Rotate3d,
   fit:Scan,expand:Maximize,contract:Minimize,drag:Move3d,back:SkipBack,play:Play,pause:Pause,
   repeat:Repeat2,cube:Box,close:X,film:Clapperboard,smile:Smile,sun:Sun,reset:RotateCcw
 };
@@ -52,12 +52,7 @@ export function updateIcon(parent,name){
 }
 
 export function initIcons(){
-  for (const item of all("i[data-icon]")) {
-    const name = item.dataset.icon;
-    if(name==="check"){
-      item.innerHTML='<svg viewBox="0 0 20 20"><path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    } else icon(item,ui[name]);
-  }
+  for (const item of all("i[data-icon]")) icon(item,ui[item.dataset.icon]);
 }
 
 export function clipIcon(label){

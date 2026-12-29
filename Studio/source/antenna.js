@@ -7,14 +7,47 @@ import * as THREE from "three";
 
 export const SIGNAL_SECONDS = 4;
 export const SIGNAL_STATES = [
-  {id:"off", name:"Off", description:"Signature teal", peak:0},
-  {id:"detected", name:"Detected", description:"One short glow", peak:.22},
-  {id:"thinking", name:"Thinking", description:"Slow breath", peak:2},
-  {id:"processing", name:"Processing", description:"Rhythmic pair", peak:.32},
-  {id:"complete", name:"Complete", description:"Hold, then fade", peak:1.2},
-  {id:"attention", name:"Attention", description:"Two soft flashes", peak:.2},
-  {id:"steady", name:"Steady", description:"Constant yellow", peak:0}
+  {id:"off", name:"Off"},
+  {id:"steady", name:"On"},
+  {id:"detected", name:"Detected", pattern:"."},
+  {id:"thinking", name:"Thinking", pattern:"-"},
+  {id:"processing", name:"Processing", pattern:".-.-"},
+  {id:"complete", name:"Complete", pattern:"..-"},
+  {id:"attention", name:"Attention", pattern:"-.."},
+  {id:"rainbow", name:"Rainbow"}
 ];
+
+export const MAX_BEATS = 5;
+const defaults = new Map(SIGNAL_STATES.map(s=>[s.id,s.pattern]));
+const rhythms = new Map();
+export function patternFor(state){
+  return defaults.get(state)||"";
+}
+
+// Each dash lasts three dot units. Leave an extra pause at the loop seam.
+// Sparse codes keep their short taps. The thinking cue gets a whole breath.
+function codedLevel(state,t,style,pattern){
+  if(state==="thinking"&&pattern==="-"){
+    return style==="flat" ? Number(t<3) : .18+.82*Math.sin(Math.PI*t/SIGNAL_SECONDS)**2;
+  }
+  if(!rhythms.has(pattern)){
+    let cursor=0;
+    const beats=Array.from(pattern,mark=>{
+      const start=cursor, end=start+(mark==="-"?3:1);
+      cursor=end+1;
+      return [start,end];
+    });
+    const unit=SIGNAL_SECONDS/Math.max(9,cursor+1);
+    rhythms.set(pattern,beats.map(([a,b])=>[a*unit,b*unit]));
+  }
+  for(const [start,end] of rhythms.get(pattern)){
+    if(t<start||t>=end)continue;
+    if(style==="flat")return 1;
+    const span=end-start;
+    return pulse(t,start,start+.32*span,end-.43*span,end);
+  }
+  return 0;
+}
 
 const wrap=(t,period)=>((t%period)+period)%period;
 const smooth=(a,b,t)=>{
@@ -23,9 +56,16 @@ const smooth=(a,b,t)=>{
 };
 const pulse=(t,a,b,c,d)=>smooth(a,b,t)*(1-smooth(c,d,t));
 
-/** Normalized light level in the repeating 96-frame, 24 fps signal cycle. */
-export function signalLevel(state,seconds=0) {
+/** The two-argument API follows the original Blender light curves. Pass
+ * {style:"pulse"|"flat", pattern:".-"} to use the editable Studio rhythm. */
+export function signalLevel(state,seconds=0,settings) {
   const t=wrap(seconds,SIGNAL_SECONDS);
+  if(state==="rainbow")return 1;
+  if(settings&&patternFor(state)){
+    const pattern=settings.pattern||patternFor(state);
+    if(pattern.length>MAX_BEATS||/[^.-]/.test(pattern))throw new RangeError("Use one to five dots or dashes.");
+    return codedLevel(state,t,settings.style,pattern);
+  }
   switch(state){
     case "detected": return pulse(t,0,.12,.32,.84);
     case "thinking": return .25+.75*Math.sin(Math.PI*t/4)**2;
@@ -72,6 +112,7 @@ export function createAntennaSignal(root,{haloOpacity=.93,haloScale=3.12,spillSt
   const worldScale=new THREE.Vector3();
   const yellow=new THREE.Color(0xffd343);
   const warm=new THREE.Color(0xffca35);
+  const hue=new THREE.Color();
   const halo=new THREE.Sprite(new THREE.SpriteMaterial({
     color:0xffcb32,map:haloMap(),transparent:true,depthTest:true,depthWrite:false,
     toneMapped:false,opacity:0
@@ -99,7 +140,7 @@ export function createAntennaSignal(root,{haloOpacity=.93,haloScale=3.12,spillSt
       }
     }
   }
-  function setLevel(level,enabled=level>0){
+  function setLevel(level,enabled=level>0,rainbow=null){
     refresh();
     const v=Math.max(0,Math.min(1,level));
     light.visible=enabled;
@@ -112,8 +153,16 @@ export function createAntennaSignal(root,{haloOpacity=.93,haloScale=3.12,spillSt
     }
     // The dim part of a processing pulse stays gold. Only the brightness cycles.
     const mix=Math.min(1,8*v);
-    lit.color.copy(source.color).lerp(yellow,mix);
+    lit.color.copy(source.color).lerp(rainbow||yellow,mix);
+    if(rainbow){
+      halo.material.color.copy(rainbow);
+      light.color.copy(rainbow);
+    }else{
+      halo.material.color.setHex(0xffcb32);
+      light.color.setHex(0xffc34c);
+    }
     if(lit.emissive){
+      lit.emissive.copy(rainbow||warm);
       lit.color.multiplyScalar(1-.26*v);
       lit.emissiveIntensity=.56*v;
     }
@@ -128,12 +177,15 @@ export function createAntennaSignal(root,{haloOpacity=.93,haloScale=3.12,spillSt
     halo.material.opacity=haloOpacity*v;
     return v;
   }
-  function update(state="off",seconds=0){
+  function update(state="off",seconds=0,settings){
     if(state!=="off"){
       root.updateWorldMatrix(true,false);
       root.updateMatrixWorld(true);
     }
-    return setLevel(signalLevel(state,seconds),state!=="off");
+    const rainbow=state==="rainbow"
+      ? hue.setHSL(wrap(seconds,SIGNAL_SECONDS)/SIGNAL_SECONDS,.92,.61,THREE.SRGBColorSpace)
+      : null;
+    return setLevel(signalLevel(state,seconds,settings),state!=="off",rainbow);
   }
   function dispose(){
     if(ball.material===lit)ball.material=source;

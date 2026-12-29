@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-  <div class="brand">
+  <h1 class="brand">
     <svg width="39" height="40" viewBox="0 0 44 46" aria-hidden="true">
       <g fill="#0bb6a2"><path d="M19.8 6h4.4v6h-4.4z"/><circle cx="22" cy="5" r="4.8"/><path d="M1.5 21Q1 10 12 10H32Q42.5 10 42.5 21V30Q42.5 40 32 40H18L11.7 45Q9 46.4 9 43.7V40Q1.5 39 1.5 30Z"/></g>
       <path fill="white" d="M6 21Q6 14 13 14H31Q38 14 38 21V29Q38 36 31 36H17L13 39.6V36Q6 36 6 29Z"/>
@@ -20,7 +20,7 @@
       <path d="M18.5 28.8Q22 32.8 25.5 28.8" stroke="#0caa99" stroke-width="2.2" stroke-linecap="round" fill="none"/>
     </svg>
     <strong>NKJ (N'KaoJai)</strong>
-  </div>
+  </h1>
   <div class="buttons">
     <input type="file" accept=".glb" id="file" hidden>
     <button class="btn outline" id="open" title="Open a local .glb file" aria-label="Open GLB"><i data-icon="folder"></i><span>Open GLB</span></button>
@@ -54,6 +54,10 @@
           <button class="floatbtn icon" id="expand" title="Focus mode (F)" aria-label="Focus mode" aria-pressed="false"><i data-icon="expand"></i></button>
         </div>
       </div>
+      <div id="forms" role="group" aria-label="Character form">
+        <button class="form" data-form="Basic" title="Basic form" aria-pressed="false" disabled><img id="basicImg" alt="">Basic</button>
+        <button class="form" data-form="Full" title="Full form" aria-pressed="true" disabled><img id="fullImg" alt="">Full</button>
+      </div>
       <div id="hint"><i data-icon="drag"></i>Drag to orbit<span>·</span><span id="zoomHint">Scroll to zoom</span></div>
       <div id="loading" role="status"><div class="spinner"></div>Opening studio…</div>
       <div id="drop" hidden>Drop a GLB to preview it</div>
@@ -76,14 +80,7 @@
     </div>
   </section>
   <aside>
-    <div id="formHeader">
-      <h1>Character form</h1>
-      <div id="forms">
-        <button class="form" data-form="Basic" aria-pressed="false" disabled><img id="basicImg" alt="">Basic<i data-icon="check"></i></button>
-        <button class="form" data-form="Full" aria-pressed="true" disabled><img id="fullImg" alt="">Full<i data-icon="check"></i></button>
-      </div>
-      <div id="customFile" hidden><i data-icon="cube"></i><span></span><button title="Close custom GLB" aria-label="Close custom GLB" id="closeFile" class="icon"><i data-icon="close"></i></button></div>
-    </div>
+    <div id="customFile" hidden><i data-icon="cube"></i><span></span><button title="Close custom GLB" aria-label="Close custom GLB" id="closeFile" class="icon"><i data-icon="close"></i></button></div>
     <nav aria-label="Character settings">
       <button data-tab="motion" aria-pressed="true"><i data-icon="film"></i>Motion</button>
       <button data-tab="face" aria-pressed="false" hidden><i data-icon="smile"></i>Face</button>
@@ -92,6 +89,15 @@
     </nav>
     <div id="panel">
       <section id="motion">
+        <div class="labelrow"><h2>Actions <span id="count"></span></h2><button id="rest" class="link"><i data-icon="reset"></i>Rest pose</button></div>
+        <div class="segments" id="filter" hidden>
+          <button data-group="all" aria-pressed="true">All</button>
+          <button data-group="talk" aria-pressed="false">Talk</button>
+          <button data-group="move" aria-pressed="false">Movement</button>
+          <button data-group="rare" aria-pressed="false">Emotion</button>
+        </div>
+        <div id="captions" hidden></div>
+        <div id="actions"></div>
         <div id="voice" hidden>
           <div class="voiceLine">
             <div class="voiceInfo">
@@ -104,17 +110,8 @@
               <button id="removeVoice" aria-label="Remove recording" title="Remove recording" class="icon" hidden><i data-icon="close"></i></button>
             </div>
           </div>
-          <div id="captions" hidden></div>
           <div id="waveform" hidden aria-hidden="true"></div>
         </div>
-        <div class="labelrow"><h2>Actions <span id="count"></span></h2><button id="rest" class="link"><i data-icon="reset"></i>Rest pose</button></div>
-        <div class="segments" id="filter" hidden>
-          <button data-group="all" aria-pressed="true">All</button>
-          <button data-group="talk" aria-pressed="false">Talk</button>
-          <button data-group="move" aria-pressed="false">Movement</button>
-          <button data-group="rare" aria-pressed="false">Emotion</button>
-        </div>
-        <div id="actions"></div>
       </section>
       <section id="face" hidden>
         <div class="labelrow"><h2>Expression</h2><button id="resetFace" class="link"><i data-icon="reset"></i>Reset</button></div>
@@ -123,19 +120,39 @@
       </section>
       <section id="signal" hidden>
         <div class="labelrow"><h2>Antenna light</h2><output id="signalValue">Off</output></div>
-        <div id="states"></div>
+        <div id="states" role="group" aria-label="Light pattern"></div>
+        <div id="signalControls" hidden>
+          <div class="slideline"><h2>Loop speed</h2><output id="signalClock"></output></div>
+          <div class="segments" id="signalSpeeds" role="group" aria-label="Loop speed">
+            <button data-rate="0.5" aria-pressed="false">0.5×</button>
+            <button data-rate="1" aria-pressed="true">1×</button>
+            <button data-rate="1.5" aria-pressed="false">1.5×</button>
+            <button data-rate="2" aria-pressed="false">2×</button>
+          </div>
+          <div id="lightTrace" aria-hidden="true">
+            <svg viewBox="0 0 300 42" preserveAspectRatio="none">
+              <path d="M0 37H300" stroke="currentColor" stroke-dasharray="3 4" opacity=".32"/>
+              <polyline id="lightCurve" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div id="pulseLayout">
+            <div class="segments" role="group" aria-label="Light transitions">
+              <button data-style="pulse" aria-pressed="true">Pulse</button>
+              <button data-style="flat" aria-pressed="false">On / off</button>
+            </div>
+            <div class="slideline"><h2>Rhythm</h2><button class="link" id="resetRhythm"><i data-icon="reset"></i>Reset</button></div>
+            <div id="beats" role="group" aria-label="Toggle a beat between short and long"></div>
+            <div id="editBeats">
+              <button id="shortBeat"><i data-icon="plus"></i>Short</button>
+              <button id="longBeat"><i data-icon="plus"></i>Long</button>
+              <button id="undoBeat" title="Remove last beat" aria-label="Remove last beat"><i data-icon="delete"></i></button>
+            </div>
+          </div>
+          <label class="toggle" id="soloLabel"><span>Loop light only</span><input id="signalSolo" type="checkbox"></label>
+        </div>
         <div id="haloControls" hidden>
           <div class="slideline"><label for="haloOpacity">Halo opacity</label><output id="haloValue">93%</output></div>
           <input type="range" id="haloOpacity" min="0" max="100" step="1" value="93">
-        </div>
-        <div id="signalControls" hidden>
-          <div class="slideline"><label for="phase">Signal cycle</label><output id="signalClock"></output></div>
-          <input type="range" id="phase" min="0" max="4" value="0" step=".01" aria-label="Signal cycle in seconds">
-          <div id="lightCue">
-            <button id="peak" class="link"><i data-icon="sun"></i>Hold peak</button>
-            <button id="restart" class="link"><i data-icon="reset"></i>Replay</button>
-          </div>
-          <p class="note">Motion and light repeat together. Drag this slider to set the light on a paused pose.</p>
         </div>
       </section>
       <section id="look" hidden>

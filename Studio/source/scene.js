@@ -1,14 +1,15 @@
 import * as T from "three";
 import {createSpeechDriver} from "./speech.js";
 import {canTalk,introCode,applyExpression} from "./expressions.js";
-import {createAntennaSignal,SIGNAL_SECONDS} from "./antenna.js";
+import {createAntennaSignal,SIGNAL_SECONDS,patternFor} from "./antenna.js";
 
-function loopLength(clipLength){
-  if(!clipLength)return SIGNAL_SECONDS;
+function loopLength(clipLength,rate=1){
+  const period=SIGNAL_SECONDS/rate;
+  if(!clipLength)return period;
   // Shortest interval in which both 24 fps source tracks complete whole cycles.
-  const body=Math.round(clipLength*24),lamp=SIGNAL_SECONDS*24;
+  const body=Math.round(clipLength*24),lamp=Math.round(period*24);
   const gcd=(a,b)=>b?gcd(b,a%b):a;
-  return body/gcd(body,lamp)*SIGNAL_SECONDS;
+  return body/gcd(body,lamp)*period;
 }
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -314,6 +315,8 @@ export class StudioScene {
     this.bg="studio";this.shadow=true;this.style="original";
     this.time=0;this.centroid=V();
     this.signalState="off";this.signalOffset=0;this.signalLevel=0;
+    this.signalSpeed=1;this.signalStyle="pulse";this.signalPatterns=new Map();
+    this.signalSolo=false;
     this.resize();
   }
   get bodyLength(){return this.model?.current?.clip.duration || 0}
@@ -325,16 +328,20 @@ export class StudioScene {
     if(code)return this.intros?.[code]||null;
     return canTalk(this.model.current)&&this.model.speech?this.recording||null:null;
   }
-  get duration(){return this.activeVoice?.duration||(this.pulsing?loopLength(this.bodyLength):this.bodyLength)}
-  get signalTime(){return ((this.time+this.signalOffset)%SIGNAL_SECONDS+SIGNAL_SECONDS)%SIGNAL_SECONDS}
+  get duration(){return this.activeVoice?.duration||(this.pulsing?loopLength(this.bodyLength,this.signalSpeed):this.bodyLength)}
+  get signalPattern(){return this.signalPatterns.get(this.activeSignal)||patternFor(this.activeSignal)}
+  get signalSettings(){return {style:this.signalStyle,pattern:this.signalPattern}}
+  get signalPeriod(){return SIGNAL_SECONDS/this.signalSpeed}
+  get signalTime(){return ((this.time*this.signalSpeed+this.signalOffset)%SIGNAL_SECONDS+SIGNAL_SECONDS)%SIGNAL_SECONDS}
   updateSignal(){
-    this.signalLevel=this.model?.signal?.update(this.activeSignal,this.signalTime)||0;
+    this.signalLevel=this.model?.signal?.update(this.activeSignal,this.signalTime,this.signalSettings)||0;
     this.dirty=true;
   }
   setSignal(state,phase=0){
     this.signalState=state;
     if(this.time>this.duration)this.time=this.duration?this.time%this.duration:0;
-    this.signalOffset=phase-this.time;
+    if(!this.pulsing)this.signalSolo=false;
+    this.signalOffset=phase-this.time*this.signalSpeed;
     this.updateSignal();
   }
   get zoom(){

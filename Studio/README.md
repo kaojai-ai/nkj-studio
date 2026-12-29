@@ -1,12 +1,12 @@
 # NKJ (N'KaoJai)
 
-Open `index.html` in a current desktop browser with WebGL 2. This single file includes the Basic and Full models, four spoken takes, scripts and fonts. It needs no account, uploads or internet connection.
+Visit [NKJ Studio](https://kaojai-ai.github.io/nkj-studio/) or open the downloaded `index.html` in a current desktop browser with WebGL 2. This single file includes the Basic and Full models, four spoken takes, scripts and fonts. It needs no account, uploads or internet connection.
 
 When a managed browser blocks local HTML, serve the **Studio folder** on a loopback address with `python -m http.server 44781 --bind 127.0.0.1` and open [the local viewer](http://127.0.0.1:44781/). Stop the server with Ctrl+C.
 
 ## Pose the character
 
-1. Pick **Full** for limbs or **Basic** for the floating shell. The initial Full pose is **Wave**.
+1. Use the switch at the lower left of the 3D view. Pick **Full** for limbs or **Basic** for the floating shell. The initial Full pose is **Wave**.
 2. In **Motion**, choose a clip, then pause it or drag the timeline to hold a pose. Set **Rest pose** for the unanimated model. The repeat button changes preview playback.
 3. Everyday clips keep the round eyes and simple smile. **Motion → Emotion** plays **Sorry**, **Euphoria**, **Angry** or **Frightened** with full body movement. For a held face, choose one in **Face** and adjust **Intensity**. **Calm** or **Reset** restores the standard face. **Follow action** or a new action restores the animated expression.
 4. In **Look**, start with the original matte materials. Try **Plush**, **Vinyl** or **Flat**, change the lighting, choose a background or turn on the orthographic camera.
@@ -17,7 +17,7 @@ When a managed browser blocks local HTML, serve the **Studio folder** on a loopb
 ## Play or supply dialogue
 
 - The top of **Motion** offers **Thai hello**, **Thai tagline**, **Thai help** and **English intro**. Select a take to hear its recording. Each has a matching mouth animation in the GLB. The text panel highlights the current sentence. Use **Talk** to show just the spoken takes and dialogue actions.
-- **Speak** and Full’s **Explain** work silently without a recording. Choose **Add voice** to open a WAV, MP3 or other browser-supported audio file under 100 MB. Studio starts **Speak**, or keeps **Explain** when already selected. The timeline follows the recording, repeating the body motion as needed.
+- **Speak** and Full’s **Explain** work silently without a recording. Go to the bottom of **Motion → Talk** and choose **Add voice** to open a WAV, MP3 or other browser-supported audio file under 100 MB. Studio starts **Speak**, or keeps **Explain** when already selected. The timeline follows the recording, repeating the body motion as needed.
 - **Replace** changes the local take. The × button clears it and restores the silent actions. The four recorded takes keep their own audio. Closing this page clears your local recording. Studio never requests microphone access.
 - Set playback speed to **1×** for the original voice. Other speeds change its pitch as well. A clean, single-speaker take gives the best results. The local mouth movement estimates syllables from volume and frequency balance. It cannot identify words or match exact phonemes.
 
@@ -26,21 +26,24 @@ The mouth keeps one continuous stroke during speech. The eyes stay round. Choosi
 
 ## Antenna light
 
-Select **Signal** on either built-in form. Only the ball changes material. A soft halo follows the moving tip and a local light gives nearby surfaces a warm reflection.
+Select **Signal** on either form. Only the ball changes material. The stem stays teal. A matching halo and local light follow the tip.
 
-| State | Four-second pattern |
-| --- | --- |
-| Off | Signature teal, the starting appearance |
-| Detected | A quick gold glow followed by a long rest |
-| Thinking | One soft breath |
-| Processing | Two pairs of alternating strong and gentle pulses |
-| Complete | Bright hold and a gradual fade |
-| Attention | Two separated flashes and a long rest |
-| Steady | Constant warm yellow |
+| Studio loop | Starting rhythm | Use |
+| --- | --- | --- |
+| Off | Teal | Resting appearance |
+| On | Constant yellow | A sustained light or a still |
+| Detected | · | A single acknowledgment |
+| Thinking | — | One breath |
+| Processing | · — · — | Alternating short and long beats |
+| Complete | · · — | Two taps and a held finish |
+| Attention | — · · | A long call and two quick taps |
+| Rainbow | Continuous spectrum | A smooth color cycle |
 
-Set **Halo opacity** to zero to keep just the illuminated material and local light. Use **Hold peak** to capture a bright still, or drag **Signal cycle** to change the glow on a paused pose. **Replay** restarts the light from the current body pose. The main scrubber synchronizes both tracks. **Motion → Rest pose** lets you run the light alone.
+Each loop lasts four seconds at 1×. The light speed can be 0.5×, 1×, 1.5× or 2×. It changes the signal without retiming the body or recording. Choose **Pulse** for a soft rise and fall or **On / off** for sharp transitions. In **Rhythm**, tap a dot or bar to change its length. Use **+ Short**, **+ Long** or backspace to make a sequence of one to five beats. **Reset** restores the selected pattern. These cues use the timing of dots and dashes for expression. They do not spell words. The edits last until the page closes.
 
-When no voice is playing, an animated signal extends the timeline to the shortest duration that fits complete cycles of both tracks. For example, a three-second body clip and four-second light cycle repeat together after twelve seconds. One full signal cycle takes 96 frames at 24 fps and 1× speed. **Off** and **Steady** keep the original animation length. With dialogue, the recording sets the duration and the light can finish mid-cycle.
+Enable **Loop light only** to hold the current pose, stop speech and preview just the antenna. Choosing a moving light while the body is paused starts this mode. Video and Frames then export one silent light loop. Press Play to bring back the gesture. Pause or scrub to hold a particular color. Set **Halo opacity** to zero to remove the soft outline.
+
+For a silent animated body, the normal timeline fits whole cycles of both motion and light. A three-second gesture and a four-second light repeat together after twelve seconds. With dialogue, the recording sets the duration. The light can finish mid-cycle. Off and On preserve the original action length.
 
 ## Export
 
@@ -102,7 +105,7 @@ function setState(next) {
 function updateCharacter(delta) {
   mixer.update(delta);
   elapsed += delta;
-  lamp?.update(state, elapsed);
+  lamp?.update(state, elapsed, {style:"pulse"});
 }
 
 // Call lamp?.dispose() when removing the character.
@@ -110,7 +113,7 @@ function updateCharacter(delta) {
 
 Adjust the halo with `lamp?.setHalo(0.7, 3.12)`. The first value is opacity from 0 to 1. The second is the sprite diameter relative to the ball diameter. Pass `{haloOpacity: 0.93, haloScale: 3.12, spillStrength: 2.15}` as the optional second argument to `createAntennaSignal` to tune all three effects.
 
-Use lowercase state IDs such as `setState("thinking")` or `setState("steady")`. For a one-time event, change back to `off` after its first cycle. The module also exports `signalLevel(state, seconds)` for sampling a 0–1 value. `createAntennaSignal` returns a null controller for models without N’KaoJai’s antenna tip.
+Use lowercase state IDs such as `setState("thinking")` or `setState("rainbow")`. Studio’s On uses the ID `steady`. The third argument selects the editable Studio rhythms. For a fast, crisp completion code, call `lamp?.update("complete", elapsed * 2, {style:"flat", pattern:"..-"})`. Omit the third argument to use the original Blender and USD curves. For a one-time event, change back to `off` after its first cycle. The module also exports `signalLevel(state, seconds)` for sampling a 0–1 value. `createAntennaSignal` returns a null controller for models without N’KaoJai’s antenna tip.
 
 ## Rebuild the single HTML file
 

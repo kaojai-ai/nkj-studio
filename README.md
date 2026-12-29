@@ -2,7 +2,7 @@
 
 [Open NKJ Studio](https://kaojai-ai.github.io/nkj-studio/) · [Studio controls and export](Studio/README.md)
 
-Choose **Full** for the waving character or **Basic** for the floating chat bubble. Open **Motion → Talk** to play any of the three Thai recordings. Select **Signal** to light the antenna. The viewer also runs offline by opening [Studio/index.html](Studio/index.html) in a browser with WebGL 2.
+Use the lower-left switch to choose **Full** or **Basic**. Open **Motion → Talk** to play any of the three Thai recordings or add a local voice at the bottom. Select **Signal** to mix short and long light pulses, adjust their speed or try Rainbow. The viewer also runs offline by opening [Studio/index.html](Studio/index.html) in a browser with WebGL 2.
 
 | Form | Web model | Lighter model | Blender master | Actions |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@ Choose **Full** for the waving character or **Basic** for the floating chat bubb
 
 The models contain the one-stroke mouth animation. Studio pairs it with each recording. For a film, start the matching [WAV](Voice/) on the first frame at 24 fps.
 
-[Character guide](Guide/Character-guide.pdf) · [Full Thai scene](Full/Movies/Thai.blend) · [Basic Thai scene](Basic/Movies/Thai.blend) · [Basic print](Basic/Print/) · [Full print](Full/Print/) · [Five-piece kit](Full/Print/Socket-kit/README.md)
+[Thai introduction](Thai.mp4) · [Character guide](Guide/Character-guide.pdf) · [Full Thai scene](Full/Movies/Thai.blend) · [Basic Thai scene](Basic/Movies/Thai.blend) · [Basic print](Basic/Print/) · [Full print](Full/Print/) · [Five-piece kit](Full/Print/Socket-kit/README.md)
 
 ![Both forms of NKJ](Guide/Forms.png)
 
