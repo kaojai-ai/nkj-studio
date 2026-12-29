@@ -1,0 +1,1079 @@
+{
+  "id": "n-kaojai",
+  "name": {
+    "en": "N’KaoJai",
+    "th": "น้องเข้าใจ"
+  },
+  "version": "1.0.0",
+  "forms": {
+    "Basic": {
+      "arms": 0,
+      "legs": 0,
+      "controlIndex": "Basic/actions.json",
+      "loopFrames": {
+        "Idle": 72,
+        "Bounce": 32,
+        "Dance": 96,
+        "LookAround": 84,
+        "Think": 72,
+        "Bow": 60,
+        "Celebrate": 72,
+        "Nod": 48,
+        "ShakeHead": 48,
+        "Listen": 72,
+        "Speak": 96,
+        "IntroThai": 87,
+        "TaglineThai": 38,
+        "HelpThai": 93,
+        "IntroEnglish": 216,
+        "Sorry": 96,
+        "Euphoria": 72,
+        "Angry": 72,
+        "Frightened": 72
+      },
+      "fps": 24,
+      "files": {
+        "blend": "Basic/Basic.blend",
+        "glb": "Basic/Basic.glb",
+        "usdc": "Basic/Basic.usdc",
+        "usdz": "Basic/Basic.usdz",
+        "fbx": "Basic/Basic.fbx",
+        "png": "Basic/Basic.png",
+        "stl": "Basic/Print/Basic-100mm.stl",
+        "3mf": "Basic/Print/Basic-100mm.3mf",
+        "lite": "Basic/Basic-Lite.glb",
+        "lit": "Basic/Lit.png",
+        "turnaround": "Basic/Turnaround.png",
+        "outline": "Basic/Model-sheet.svg",
+        "printReport": "Basic/Print/Basic-100mm.json",
+        "printNotes": "Basic/Print/Print-notes.md",
+        "thaiFilm": "Basic/Movies/Thai.blend"
+      },
+      "views": [
+        "Basic/Views/Back.png",
+        "Basic/Views/Bottom.png",
+        "Basic/Views/Front.png",
+        "Basic/Views/Left.png",
+        "Basic/Views/RearQuarter.png",
+        "Basic/Views/Right.png",
+        "Basic/Views/ThreeQuarter.png",
+        "Basic/Views/Top.png"
+      ],
+      "poses": [
+        "Basic/Poses/Angry.png",
+        "Basic/Poses/Bounce.png",
+        "Basic/Poses/Bow.png",
+        "Basic/Poses/Celebrate.png",
+        "Basic/Poses/Dance.png",
+        "Basic/Poses/Euphoria.png",
+        "Basic/Poses/Frightened.png",
+        "Basic/Poses/HelpThai.png",
+        "Basic/Poses/Idle.png",
+        "Basic/Poses/IntroEnglish.png",
+        "Basic/Poses/IntroThai.png",
+        "Basic/Poses/Listen.png",
+        "Basic/Poses/LookAround.png",
+        "Basic/Poses/Nod.png",
+        "Basic/Poses/ShakeHead.png",
+        "Basic/Poses/Sorry.png",
+        "Basic/Poses/Speak.png",
+        "Basic/Poses/TaglineThai.png",
+        "Basic/Poses/Think.png"
+      ],
+      "movies": [
+        "Basic/Movies/Bounce.mp4",
+        "Basic/Movies/Dance.mp4",
+        "Basic/Movies/Turntable.mp4",
+        "Basic/Movies/IntroThai.mp4",
+        "Basic/Movies/TaglineThai.mp4",
+        "Basic/Movies/HelpThai.mp4",
+        "Basic/Movies/IntroEnglish.mp4",
+        "Basic/Movies/Signals.mp4"
+      ],
+      "defaultBlenderAction": "Dance",
+      "usdzAction": "Dance",
+      "defaultUSDAction": "Dance",
+      "glbOpeningPose": "Rest",
+      "studioDefaultAction": "Dance",
+      "webmAlpha": [
+        "Basic/Movies/Transparent/Bounce.webm",
+        "Basic/Movies/Transparent/Dance.webm",
+        "Basic/Movies/Transparent/Turntable.webm",
+        "Basic/Movies/Transparent/IntroThai.webm",
+        "Basic/Movies/Transparent/TaglineThai.webm",
+        "Basic/Movies/Transparent/HelpThai.webm",
+        "Basic/Movies/Transparent/IntroEnglish.webm"
+      ],
+      "materials": "Materials/Looks.blend",
+      "printHeightMM": 100,
+      "controls": [
+        "Root",
+        "Shell",
+        "Eyes",
+        "Smile",
+        "Antenna",
+        "Tip"
+      ],
+      "expressions": {
+        "Eye.R": [
+          "Blink.R",
+          "Joy.R",
+          "Sorry.R",
+          "Angry.R",
+          "Wide.R"
+        ],
+        "Eye.L": [
+          "Blink.L",
+          "Joy.L",
+          "Sorry.L",
+          "Angry.L",
+          "Wide.L"
+        ],
+        "Smile": [
+          "Grin",
+          "Thoughtful",
+          "Concern",
+          "Firm",
+          "Gasp",
+          "SpeakWide",
+          "SpeakSmall",
+          "SpeakDeep"
+        ],
+        "Tear": [
+          "TearDrop"
+        ]
+      },
+      "nativeMeshes": 8,
+      "webTriangles": 20856,
+      "liteTriangles": 10716,
+      "printDimensionsMM": [
+        76.804,
+        52.0,
+        100.0
+      ]
+    },
+    "Mini": {
+      "arms": 2,
+      "legs": 2,
+      "controlIndex": "Mini/actions.json",
+      "loopFrames": {
+        "Idle": 72,
+        "Bounce": 32,
+        "Dance": 96,
+        "LookAround": 84,
+        "Think": 72,
+        "Bow": 60,
+        "Celebrate": 72,
+        "Nod": 48,
+        "ShakeHead": 48,
+        "Listen": 72,
+        "Speak": 96,
+        "IntroThai": 87,
+        "TaglineThai": 38,
+        "HelpThai": 93,
+        "IntroEnglish": 216,
+        "Sorry": 96,
+        "Euphoria": 72,
+        "Angry": 72,
+        "Frightened": 72,
+        "Wave": 64,
+        "Hello": 72,
+        "Walk": 24,
+        "Run": 16,
+        "Jump": 36,
+        "Present": 72,
+        "Point": 60,
+        "HighFive": 64,
+        "Explain": 96
+      },
+      "fps": 24,
+      "files": {
+        "blend": "Mini/Mini.blend",
+        "glb": "Mini/Mini.glb",
+        "usdc": "Mini/Mini.usdc",
+        "usdz": "Mini/Mini.usdz",
+        "fbx": "Mini/Mini.fbx",
+        "png": "Mini/Mini.png",
+        "stl": "Mini/Print/Mini-100mm.stl",
+        "3mf": "Mini/Print/Mini-100mm.3mf",
+        "lite": "Mini/Mini-Lite.glb",
+        "lit": "Mini/Lit.png",
+        "turnaround": "Mini/Turnaround.png",
+        "outline": "Mini/Model-sheet.svg",
+        "printReport": "Mini/Print/Mini-100mm.json",
+        "printNotes": "Mini/Print/Print-notes.md",
+        "thaiFilm": "Mini/Movies/Thai.blend"
+      },
+      "views": [
+        "Mini/Views/Back.png",
+        "Mini/Views/Bottom.png",
+        "Mini/Views/Front.png",
+        "Mini/Views/Left.png",
+        "Mini/Views/RearQuarter.png",
+        "Mini/Views/Right.png",
+        "Mini/Views/ThreeQuarter.png",
+        "Mini/Views/Top.png"
+      ],
+      "poses": [
+        "Mini/Poses/Angry.png",
+        "Mini/Poses/Bounce.png",
+        "Mini/Poses/Bow.png",
+        "Mini/Poses/Celebrate.png",
+        "Mini/Poses/Dance.png",
+        "Mini/Poses/Euphoria.png",
+        "Mini/Poses/Explain.png",
+        "Mini/Poses/Frightened.png",
+        "Mini/Poses/Hello.png",
+        "Mini/Poses/HelpThai.png",
+        "Mini/Poses/HighFive.png",
+        "Mini/Poses/Idle.png",
+        "Mini/Poses/IntroEnglish.png",
+        "Mini/Poses/IntroThai.png",
+        "Mini/Poses/Jump.png",
+        "Mini/Poses/Listen.png",
+        "Mini/Poses/LookAround.png",
+        "Mini/Poses/Nod.png",
+        "Mini/Poses/Point.png",
+        "Mini/Poses/Present.png",
+        "Mini/Poses/Run.png",
+        "Mini/Poses/ShakeHead.png",
+        "Mini/Poses/Sorry.png",
+        "Mini/Poses/Speak.png",
+        "Mini/Poses/TaglineThai.png",
+        "Mini/Poses/Think.png",
+        "Mini/Poses/Walk.png",
+        "Mini/Poses/Wave.png"
+      ],
+      "movies": [
+        "Mini/Movies/Bounce.mp4",
+        "Mini/Movies/Dance.mp4",
+        "Mini/Movies/Turntable.mp4",
+        "Mini/Movies/IntroThai.mp4",
+        "Mini/Movies/TaglineThai.mp4",
+        "Mini/Movies/HelpThai.mp4",
+        "Mini/Movies/IntroEnglish.mp4",
+        "Mini/Movies/Wave.mp4",
+        "Mini/Movies/Signals.mp4"
+      ],
+      "defaultBlenderAction": "Wave",
+      "usdzAction": "Wave",
+      "defaultUSDAction": "Wave",
+      "glbOpeningPose": "Wave",
+      "studioDefaultAction": "Wave",
+      "webmAlpha": [
+        "Mini/Movies/Transparent/Bounce.webm",
+        "Mini/Movies/Transparent/Dance.webm",
+        "Mini/Movies/Transparent/Turntable.webm",
+        "Mini/Movies/Transparent/IntroThai.webm",
+        "Mini/Movies/Transparent/TaglineThai.webm",
+        "Mini/Movies/Transparent/HelpThai.webm",
+        "Mini/Movies/Transparent/IntroEnglish.webm",
+        "Mini/Movies/Transparent/Wave.webm"
+      ],
+      "materials": "Materials/Looks.blend",
+      "printHeightMM": 100,
+      "controls": [
+        "Root",
+        "Shell",
+        "Eyes",
+        "Smile",
+        "Antenna",
+        "Tip",
+        "Arm.L",
+        "Elbow.L",
+        "Hand.L",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L",
+        "Arm.R",
+        "Elbow.R",
+        "Hand.R",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R"
+      ],
+      "expressions": {
+        "Eye.R": [
+          "Blink.R",
+          "Joy.R",
+          "Sorry.R",
+          "Angry.R",
+          "Wide.R"
+        ],
+        "Eye.L": [
+          "Blink.L",
+          "Joy.L",
+          "Sorry.L",
+          "Angry.L",
+          "Wide.L"
+        ],
+        "Smile": [
+          "Grin",
+          "Thoughtful",
+          "Concern",
+          "Firm",
+          "Gasp",
+          "SpeakWide",
+          "SpeakSmall",
+          "SpeakDeep"
+        ],
+        "Tear": [
+          "TearDrop"
+        ]
+      },
+      "nativeMeshes": 16,
+      "webTriangles": 35380,
+      "liteTriangles": 18288,
+      "printDimensionsMM": [
+        88.794,
+        43.059,
+        100.0
+      ]
+    },
+    "Full": {
+      "arms": 2,
+      "legs": 2,
+      "controlIndex": "Full/actions.json",
+      "loopFrames": {
+        "Idle": 72,
+        "Bounce": 32,
+        "Dance": 96,
+        "LookAround": 84,
+        "Think": 72,
+        "Bow": 60,
+        "Celebrate": 72,
+        "Nod": 48,
+        "ShakeHead": 48,
+        "Listen": 72,
+        "Speak": 96,
+        "IntroThai": 87,
+        "TaglineThai": 38,
+        "HelpThai": 93,
+        "IntroEnglish": 216,
+        "Sorry": 96,
+        "Euphoria": 72,
+        "Angry": 72,
+        "Frightened": 72,
+        "Wave": 64,
+        "Hello": 72,
+        "Walk": 24,
+        "Run": 16,
+        "Jump": 36,
+        "Wai": 72,
+        "Present": 72,
+        "Point": 60,
+        "HighFive": 64,
+        "Explain": 96
+      },
+      "fps": 24,
+      "files": {
+        "blend": "Full/Full.blend",
+        "glb": "Full/Full.glb",
+        "usdc": "Full/Full.usdc",
+        "usdz": "Full/Full.usdz",
+        "fbx": "Full/Full.fbx",
+        "png": "Full/Full.png",
+        "stl": "Full/Print/Full-100mm.stl",
+        "3mf": "Full/Print/Full-100mm.3mf",
+        "lite": "Full/Full-Lite.glb",
+        "lit": "Full/Lit.png",
+        "turnaround": "Full/Turnaround.png",
+        "outline": "Full/Model-sheet.svg",
+        "printReport": "Full/Print/Full-100mm.json",
+        "printNotes": "Full/Print/Print-notes.md",
+        "thaiFilm": "Full/Movies/Thai.blend"
+      },
+      "views": [
+        "Full/Views/Back.png",
+        "Full/Views/Bottom.png",
+        "Full/Views/Front.png",
+        "Full/Views/Left.png",
+        "Full/Views/RearQuarter.png",
+        "Full/Views/Right.png",
+        "Full/Views/ThreeQuarter.png",
+        "Full/Views/Top.png"
+      ],
+      "poses": [
+        "Full/Poses/Angry.png",
+        "Full/Poses/Bounce.png",
+        "Full/Poses/Bow.png",
+        "Full/Poses/Celebrate.png",
+        "Full/Poses/Dance.png",
+        "Full/Poses/Euphoria.png",
+        "Full/Poses/Explain.png",
+        "Full/Poses/Frightened.png",
+        "Full/Poses/Hello.png",
+        "Full/Poses/HelpThai.png",
+        "Full/Poses/HighFive.png",
+        "Full/Poses/Idle.png",
+        "Full/Poses/IntroEnglish.png",
+        "Full/Poses/IntroThai.png",
+        "Full/Poses/Jump.png",
+        "Full/Poses/Listen.png",
+        "Full/Poses/LookAround.png",
+        "Full/Poses/Nod.png",
+        "Full/Poses/Point.png",
+        "Full/Poses/Present.png",
+        "Full/Poses/Run.png",
+        "Full/Poses/ShakeHead.png",
+        "Full/Poses/Sorry.png",
+        "Full/Poses/Speak.png",
+        "Full/Poses/TaglineThai.png",
+        "Full/Poses/Think.png",
+        "Full/Poses/Wai.png",
+        "Full/Poses/Walk.png",
+        "Full/Poses/Wave.png"
+      ],
+      "movies": [
+        "Full/Movies/Bounce.mp4",
+        "Full/Movies/Dance.mp4",
+        "Full/Movies/Turntable.mp4",
+        "Full/Movies/IntroThai.mp4",
+        "Full/Movies/TaglineThai.mp4",
+        "Full/Movies/HelpThai.mp4",
+        "Full/Movies/IntroEnglish.mp4",
+        "Full/Movies/Wave.mp4",
+        "Full/Movies/Signals.mp4"
+      ],
+      "defaultBlenderAction": "Wave",
+      "usdzAction": "Wave",
+      "defaultUSDAction": "Wave",
+      "glbOpeningPose": "Wave",
+      "studioDefaultAction": "Wave",
+      "details": [
+        "Full/Details/Foot.png",
+        "Full/Details/Front.png",
+        "Full/Details/Heel.png",
+        "Full/Details/Palm.png",
+        "Full/Details/Profile.png",
+        "Full/Details/Rear.png",
+        "Full/Details/Shoulder.png",
+        "Full/Details/Sole.png",
+        "Full/Details/Thumb-down.png",
+        "Full/Details/Thumb-up.png",
+        "Full/Details/Toe.png",
+        "Full/Details/Wave-angle.png",
+        "Full/Details/Wave-back.png",
+        "Full/Details/Wave-front.png",
+        "Full/Details/Wave-side.png"
+      ],
+      "webmAlpha": [
+        "Full/Movies/Transparent/Bounce.webm",
+        "Full/Movies/Transparent/Dance.webm",
+        "Full/Movies/Transparent/Turntable.webm",
+        "Full/Movies/Transparent/IntroThai.webm",
+        "Full/Movies/Transparent/TaglineThai.webm",
+        "Full/Movies/Transparent/HelpThai.webm",
+        "Full/Movies/Transparent/IntroEnglish.webm",
+        "Full/Movies/Transparent/Wave.webm"
+      ],
+      "materials": "Materials/Looks.blend",
+      "printHeightMM": 100,
+      "socketKit": {
+        "pose": "Wave",
+        "separateParts": [
+          "Full/Print/Socket-kit/Parts/01-Shell.stl",
+          "Full/Print/Socket-kit/Parts/02-Leg-R.stl",
+          "Full/Print/Socket-kit/Parts/03-Leg-L.stl",
+          "Full/Print/Socket-kit/Parts/04-Arm-R-wave.stl",
+          "Full/Print/Socket-kit/Parts/05-Arm-L.stl"
+        ],
+        "fitGauges": [
+          "Full/Print/Socket-kit/Fit-test/Gauge-peg.stl",
+          "Full/Print/Socket-kit/Fit-test/Gauge-pocket.stl"
+        ],
+        "instructions": "Full/Print/Socket-kit/README.md",
+        "assemblyImage": "Full/Print/Socket-kit/Assembly.png",
+        "assemblyVideo": "Full/Print/Socket-kit/Assembly.mp4",
+        "assemblyBlend": "Full/Print/Socket-kit/Assembly.blend",
+        "assemblyGlb": "Full/Print/Socket-kit/Assembly.glb",
+        "assemblyReferenceOnly": "Full/Print/Socket-kit/Full-assembly.3mf",
+        "testReport": "Full/Print/Socket-kit/Checks.json",
+        "fullySeatedTimeSeconds": 3,
+        "externalSeatGapMM": 0,
+        "internalClearancePerSideMM": 0.25,
+        "tipClearanceMM": 0.55,
+        "jointType": "fixed D-key slip fit for bonding after a physical test"
+      },
+      "controls": [
+        "Root",
+        "Shell",
+        "Eyes",
+        "Smile",
+        "Antenna",
+        "Tip",
+        "Arm.L",
+        "Elbow.L",
+        "Hand.L",
+        "Thumb.L",
+        "Thigh.L",
+        "Shin.L",
+        "Foot.L",
+        "Arm.R",
+        "Elbow.R",
+        "Hand.R",
+        "Thumb.R",
+        "Thigh.R",
+        "Shin.R",
+        "Foot.R"
+      ],
+      "expressions": {
+        "Eye.R": [
+          "Blink.R",
+          "Joy.R",
+          "Sorry.R",
+          "Angry.R",
+          "Wide.R"
+        ],
+        "Eye.L": [
+          "Blink.L",
+          "Joy.L",
+          "Sorry.L",
+          "Angry.L",
+          "Wide.L"
+        ],
+        "Smile": [
+          "Grin",
+          "Thoughtful",
+          "Concern",
+          "Firm",
+          "Gasp",
+          "SpeakWide",
+          "SpeakSmall",
+          "SpeakDeep"
+        ],
+        "Tear": [
+          "TearDrop"
+        ]
+      },
+      "nativeMeshes": 16,
+      "webTriangles": 54388,
+      "liteTriangles": 24260,
+      "printDimensionsMM": [
+        100.948,
+        40.447,
+        100.0
+      ]
+    }
+  },
+  "studio": "Studio/index.html",
+  "guide": "Guide/Character-guide.pdf",
+  "demo": "Showreel.mp4",
+  "identity": {
+    "palette": [
+      "#11BAA6",
+      "#FFFFFF"
+    ],
+    "shape": "sturdy rounded rectangle with gently convex front, sides and rear",
+    "tail": "front only, lower left in front view, white point surrounded by a continuous teal rim",
+    "antenna": "one upright teal stem with a round tip that can glow yellow",
+    "defaultEyes": "two solid teal circles",
+    "defaultMouth": "shallow teal U with rounded ends",
+    "defaultFinish": "matte short pile",
+    "extraTorso": false,
+    "behavior": [
+      "resolute",
+      "joyful",
+      "agile",
+      "direct",
+      "quiet expression"
+    ],
+    "rear": "smooth convex rounded rectangle",
+    "fullLimbStyle": "Fitted limb contact lines, straight shanks, smooth insteps, domed toes, a single flat sole per foot and seamless mittens with one integrated thumb each.",
+    "defaultExtraFacialMarks": false,
+    "exception": "One tear in Sorry. Non-circular eyes are reserved for the four special reactions.",
+    "specialReactions": [
+      "Sorry",
+      "Euphoria",
+      "Angry",
+      "Frightened"
+    ],
+    "speech": "One continuous stroke with rounded ends. Change width, spread and curvature only.",
+    "miniLimbStyle": "Close-set feet, short continuous arms with round ends and no separate thumbs. No wai.",
+    "miniHead": "Use the Full shell, face, speech tail and antenna at 1:1 scale. Lower the entire head by 0.423 scene units.",
+    "mainCharacter": "KaoJai"
+  },
+  "proportionsApproximate": {
+    "shellWidth": 100,
+    "shellHeightWithoutTail": 85,
+    "eyeDiameter": 16,
+    "eyeCenterSpacing": 37,
+    "whitePanelWidth": 79,
+    "whitePanelHeightWithoutTail": 64,
+    "smileStroke": 4.8,
+    "Basic": {
+      "shellDepth": 43,
+      "depthWithFace": 44,
+      "antennaBallDiameter": 25
+    },
+    "Full": {
+      "shellDepth": 59,
+      "depthWithFace": 61,
+      "antennaBallDiameter": 31,
+      "shankWidth": 30,
+      "toeWidth": 39,
+      "toeToShankWidthRatio": 1.32
+    },
+    "Mini": {
+      "shellDepth": 59,
+      "depthWithFace": 61,
+      "shellHeightWithoutTail": 85,
+      "whitePanelHeightWithoutTail": 64,
+      "antennaBallDiameter": 31,
+      "toeWidth": 26
+    }
+  },
+  "coordinates": {
+    "blender": {
+      "up": "+Z",
+      "front": "-Y"
+    },
+    "glTF": {
+      "up": "+Y",
+      "front": "+Z"
+    },
+    "usd": {
+      "up": "+Y",
+      "front": "+Z"
+    }
+  },
+  "formats": {
+    "blend": "Blender 4.3.2 editable character. Each Movies/Thai.blend includes its own audio.",
+    "glb": "Rig and facial morph targets, with a separate signal material on the ball or propeller hub",
+    "fbx": "Armature and per-mesh facial takes. Match clips by name.",
+    "usdc": "UsdSkel with action and signal variants on /NKaoJai",
+    "usdz": "nominal 30 cm, Basic Dance, Mini Wave or Full Wave",
+    "stl": "single solid in mm",
+    "3mf": "two surface colors in mm",
+    "webm": "768 × 768 VP9 with alpha at 24 fps. Spoken takes have Opus audio.",
+    "mp4": "H.264 at 24 fps. Spoken takes have AAC audio."
+  },
+  "antennaMotion": {
+    "parent": "Shell",
+    "post": "Antenna",
+    "ball": "Tip",
+    "preserveLengthAndBallScale": true,
+    "independentTiltMaxDegrees": {
+      "Think": 0.55,
+      "LookAround": 0.65
+    },
+    "otherClipsTiltDegrees": 0,
+    "bounce": "vertical, fixed to face, no delay or secondary swing"
+  },
+  "signal": {
+    "default": "off",
+    "states": [
+      "off",
+      "detected",
+      "thinking",
+      "processing",
+      "complete",
+      "attention",
+      "steady"
+    ],
+    "durationSeconds": 4,
+    "frames": 96,
+    "fps": 24,
+    "blenderControl": "Signal",
+    "property": "Glow",
+    "blenderActionPrefix": "Signal - ",
+    "usdRoot": "/NKaoJai",
+    "usdVariant": "signal",
+    "nativeStateNames": [
+      "Off",
+      "Detected",
+      "Thinking",
+      "Processing",
+      "Complete",
+      "Attention",
+      "Steady"
+    ],
+    "webController": "Studio/source/antenna.js",
+    "webFactory": "createAntennaSignal",
+    "tipMaterial": "Signal | Teal antenna tip",
+    "webLightColor": "#FFD343",
+    "preview": "Guide/Signals.mp4",
+    "studio": {
+      "states": [
+        "off",
+        "steady",
+        "detected",
+        "thinking",
+        "processing",
+        "complete",
+        "attention",
+        "rainbow"
+      ],
+      "steadyLabel": "On",
+      "secondsAt1x": 4,
+      "defaultSpeed": 2,
+      "detectionBeatOffsets": [
+        0,
+        0.5
+      ],
+      "speeds": [
+        0.5,
+        1,
+        1.5,
+        2
+      ],
+      "styles": [
+        "pulse",
+        "flat"
+      ],
+      "presetPatterns": {
+        "detected": "..",
+        "thinking": "-",
+        "processing": ".-.-",
+        "complete": "..-",
+        "attention": "-.."
+      },
+      "maxBeats": 5,
+      "legend": {
+        ".": "short",
+        "-": "long"
+      },
+      "accompanyBody": true,
+      "lightOnly": "Hold the current pose, silence the voice and export exactly one light cycle.",
+      "detectedVideo": "Guide/Detected.mp4",
+      "rainbowVideo": "Guide/Rainbow.mp4"
+    },
+    "webSettings": "Pass the named state, seconds × speed, and {style, pattern} to update. Without settings the seven classic states match the native curves."
+  },
+  "reference": {
+    "movieRecipes": "Guide/Movie-references.md",
+    "support": "Guide/Checks.md",
+    "studioHelp": "Studio/README.md",
+    "limbJoins": "Guide/Joins.png",
+    "handsAndFeet": "Guide/Feet-and-thumbs.png",
+    "fullWaveAngles": "Guide/Full-turnaround.png",
+    "matteOrbit": "Guide/Studio-orbit.mp4",
+    "hands": "Guide/Hands.png",
+    "footProfile": "Guide/Foot-profile.png",
+    "printPreview": "Guide/Print.png",
+    "studioScreenshot": "Guide/Studio.png",
+    "mobileScreenshot": "Guide/Studio-Mobile.png",
+    "talkScreenshot": "Guide/Studio-Talk.png",
+    "signalScreenshot": "Guide/Signal.png",
+    "rainbowScreenshot": "Guide/Rainbow.png",
+    "voiceScreenshot": "Guide/Studio-Thai.png",
+    "reactionSheet": "Guide/Expressions.png",
+    "reactionFilm": "Guide/Expressions.mp4",
+    "signalFilm": "Guide/Signals.mp4",
+    "rebuild": "Source/README.md",
+    "materials": "Materials/README.md",
+    "threeForms": "Guide/Forms.png",
+    "family": "Guide/Family.png",
+    "characterPicker": "Guide/Studio-Cast.png",
+    "formChange": "Guide/Form-change.mp4",
+    "miniView": "Guide/Studio-Mini.png",
+    "miniGestures": "Guide/Mini-gestures.mp4"
+  },
+  "displayTitle": "N'KaoJai",
+  "studioURL": "https://kaojai-ai.github.io/nkj-studio/",
+  "repository": "https://github.com/kaojai-ai/nkj-studio",
+  "dialogue": {
+    "fps": 24,
+    "sampleRateHz": 48000,
+    "samplesPerFrame": 2000,
+    "language": "th",
+    "startFrame": 1,
+    "webController": "Studio/source/speech.js",
+    "mouthControls": [
+      "SpeakWide",
+      "SpeakSmall",
+      "SpeakDeep"
+    ],
+    "thaiEdit": {
+      "frames": 218,
+      "video": "Thai.mp4",
+      "wav": "Voice/Thai.wav",
+      "mp3": "Voice/Thai.mp3",
+      "captions": "Voice/Thai.srt",
+      "shots": [
+        {
+          "form": "Full",
+          "action": "IntroThai",
+          "firstFrame": 1
+        },
+        {
+          "form": "Basic",
+          "action": "TaglineThai",
+          "firstFrame": 88
+        },
+        {
+          "form": "Full",
+          "action": "HelpThai",
+          "firstFrame": 126
+        }
+      ]
+    },
+    "takes": {
+      "IntroEnglish": {
+        "language": "en",
+        "source": "Original synthesized English take",
+        "frames": 216,
+        "seconds": 9.0,
+        "wav": "Voice/Intro-EN.wav",
+        "mp3": "Voice/Intro-EN.mp3",
+        "json": "Voice/Intro-EN.json",
+        "srt": "Voice/Intro-EN.srt"
+      },
+      "IntroThai": {
+        "language": "th",
+        "source": "Owner-supplied Thai recording",
+        "frames": 87,
+        "seconds": 3.625,
+        "wav": "Voice/Intro-TH.wav",
+        "mp3": "Voice/Intro-TH.mp3",
+        "json": "Voice/Intro-TH.json",
+        "srt": "Voice/Intro-TH.srt"
+      },
+      "TaglineThai": {
+        "language": "th",
+        "source": "Owner-supplied Thai recording",
+        "frames": 38,
+        "seconds": 1.5833333333333333,
+        "wav": "Voice/Intro-TH2.wav",
+        "mp3": "Voice/Intro-TH2.mp3",
+        "json": "Voice/Intro-TH2.json",
+        "srt": "Voice/Intro-TH2.srt"
+      },
+      "HelpThai": {
+        "language": "th",
+        "source": "Owner-supplied Thai recording",
+        "frames": 93,
+        "seconds": 3.875,
+        "wav": "Voice/Intro-TH3.wav",
+        "mp3": "Voice/Intro-TH3.mp3",
+        "json": "Voice/Intro-TH3.json",
+        "srt": "Voice/Intro-TH3.srt"
+      }
+    },
+    "voiceFor": "KaoJai",
+    "castPlayback": "The four recordings are shared demos. Supply a new line for another character in Motion / Talk.",
+    "castExceptions": {
+      "KaoPan": "Smile and Tongue share the three speaking cues."
+    }
+  },
+  "formTransition": {
+    "durationSeconds": 0.68,
+    "source": "Studio/source/transition.js",
+    "reducedMotion": "instant",
+    "export": "destination model"
+  },
+  "actors": {
+    "KaoJai": {
+      "title": "N'KaoJai",
+      "thai": "น้องเข้าใจ",
+      "shellSRGB": "#11BAA6",
+      "titleSRGB": "#007B6E",
+      "personality": "Bold and direct",
+      "accessories": [],
+      "defaultMouth": "single stroke",
+      "signalLocation": "antenna ball",
+      "forms": {
+        "Basic": {
+          "studioOpeningAction": "Dance",
+          "studioCueFrameZeroBased": 8,
+          "webTriangles": 20856,
+          "bones": 6,
+          "meshes": 8,
+          "actionIndex": "Basic/actions.json",
+          "files": {
+            "glb": "Basic/Basic.glb",
+            "blend": "Basic/Basic.blend",
+            "png": "Basic/Basic.png"
+          }
+        },
+        "Mini": {
+          "studioOpeningAction": "Wave",
+          "studioCueFrameZeroBased": 4,
+          "webTriangles": 35380,
+          "bones": 18,
+          "meshes": 16,
+          "actionIndex": "Mini/actions.json",
+          "files": {
+            "glb": "Mini/Mini.glb",
+            "blend": "Mini/Mini.blend",
+            "png": "Mini/Mini.png"
+          }
+        },
+        "Full": {
+          "studioOpeningAction": "Wave",
+          "studioCueFrameZeroBased": 0,
+          "webTriangles": 54388,
+          "bones": 20,
+          "meshes": 16,
+          "actionIndex": "Full/actions.json",
+          "files": {
+            "glb": "Full/Full.glb",
+            "blend": "Full/Full.blend",
+            "png": "Full/Full.png"
+          }
+        }
+      }
+    },
+    "KaoOk": {
+      "title": "N'KaoOk",
+      "thai": "น้องเข้าอก",
+      "shellSRGB": "#FA9285",
+      "titleSRGB": "#B64A4C",
+      "personality": "Gentle and reassuring",
+      "accessories": [
+        "white daisy with gold center"
+      ],
+      "defaultMouth": "single stroke",
+      "signalLocation": "antenna ball",
+      "forms": {
+        "Basic": {
+          "studioOpeningAction": "Nod",
+          "studioCueFrameZeroBased": 7,
+          "webTriangles": 23448,
+          "bones": 6,
+          "meshes": 10,
+          "actionIndex": "Basic/actions.json",
+          "files": {
+            "glb": "Cast/KaoOk/Basic.glb",
+            "blend": "Cast/KaoOk/Basic.blend",
+            "png": "Cast/KaoOk/Basic.png"
+          }
+        },
+        "Mini": {
+          "studioOpeningAction": "Bow",
+          "studioCueFrameZeroBased": 19,
+          "webTriangles": 37972,
+          "bones": 18,
+          "meshes": 18,
+          "actionIndex": "Mini/actions.json",
+          "files": {
+            "glb": "Cast/KaoOk/Mini.glb",
+            "blend": "Cast/KaoOk/Mini.blend",
+            "png": "Cast/KaoOk/Mini.png"
+          }
+        },
+        "Full": {
+          "studioOpeningAction": "Wai",
+          "studioCueFrameZeroBased": 21,
+          "webTriangles": 56980,
+          "bones": 20,
+          "meshes": 18,
+          "actionIndex": "Full/actions.json",
+          "files": {
+            "glb": "Cast/KaoOk/Full.glb",
+            "blend": "Cast/KaoOk/Full.blend",
+            "png": "Cast/KaoOk/Full.png"
+          }
+        }
+      }
+    },
+    "KaoPan": {
+      "title": "N'KaoPan",
+      "thai": "น้องข้าวปั้น",
+      "shellSRGB": "#FF9B15",
+      "titleSRGB": "#B15400",
+      "personality": "Playful and curious",
+      "accessories": [
+        "three-color beanie",
+        "spinning propeller"
+      ],
+      "defaultMouth": "open smile and tongue",
+      "signalLocation": "propeller hub",
+      "forms": {
+        "Basic": {
+          "studioOpeningAction": "Celebrate",
+          "studioCueFrameZeroBased": 17,
+          "webTriangles": 28244,
+          "bones": 7,
+          "meshes": 15,
+          "actionIndex": "Basic/actions.json",
+          "files": {
+            "glb": "Cast/KaoPan/Basic.glb",
+            "blend": "Cast/KaoPan/Basic.blend",
+            "png": "Cast/KaoPan/Basic.png"
+          }
+        },
+        "Mini": {
+          "studioOpeningAction": "Celebrate",
+          "studioCueFrameZeroBased": 4,
+          "webTriangles": 42768,
+          "bones": 19,
+          "meshes": 23,
+          "actionIndex": "Mini/actions.json",
+          "files": {
+            "glb": "Cast/KaoPan/Mini.glb",
+            "blend": "Cast/KaoPan/Mini.blend",
+            "png": "Cast/KaoPan/Mini.png"
+          }
+        },
+        "Full": {
+          "studioOpeningAction": "Dance",
+          "studioCueFrameZeroBased": 12,
+          "webTriangles": 61776,
+          "bones": 21,
+          "meshes": 23,
+          "actionIndex": "Full/actions.json",
+          "files": {
+            "glb": "Cast/KaoPan/Full.glb",
+            "blend": "Cast/KaoPan/Full.blend",
+            "png": "Cast/KaoPan/Full.png"
+          }
+        }
+      }
+    },
+    "KaoPro": {
+      "title": "N'KaoPro",
+      "thai": "น้องเข้าโปร",
+      "shellSRGB": "#203F6A",
+      "titleSRGB": "#203F6A",
+      "personality": "Calm and precise",
+      "accessories": [
+        "black glasses",
+        "teal tie"
+      ],
+      "defaultMouth": "single stroke",
+      "signalLocation": "antenna ball",
+      "forms": {
+        "Basic": {
+          "studioOpeningAction": "Think",
+          "studioCueFrameZeroBased": 16,
+          "webTriangles": 25488,
+          "bones": 6,
+          "meshes": 10,
+          "actionIndex": "Basic/actions.json",
+          "files": {
+            "glb": "Cast/KaoPro/Basic.glb",
+            "blend": "Cast/KaoPro/Basic.blend",
+            "png": "Cast/KaoPro/Basic.png"
+          }
+        },
+        "Mini": {
+          "studioOpeningAction": "Point",
+          "studioCueFrameZeroBased": 22,
+          "webTriangles": 40012,
+          "bones": 18,
+          "meshes": 18,
+          "actionIndex": "Mini/actions.json",
+          "files": {
+            "glb": "Cast/KaoPro/Mini.glb",
+            "blend": "Cast/KaoPro/Mini.blend",
+            "png": "Cast/KaoPro/Mini.png"
+          }
+        },
+        "Full": {
+          "studioOpeningAction": "Present",
+          "studioCueFrameZeroBased": 28,
+          "webTriangles": 59020,
+          "bones": 20,
+          "meshes": 18,
+          "actionIndex": "Full/actions.json",
+          "files": {
+            "glb": "Cast/KaoPro/Full.glb",
+            "blend": "Cast/KaoPro/Full.blend",
+            "png": "Cast/KaoPro/Full.png"
+          }
+        }
+      }
+    }
+  }
+}
