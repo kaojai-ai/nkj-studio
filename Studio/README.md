@@ -32,14 +32,14 @@ Select **Signal** on either form. Only the ball changes material. The stem stays
 | --- | --- | --- |
 | Off | Teal | Resting appearance |
 | On | Constant yellow | A sustained light or a still |
-| Detected | · | A single acknowledgment |
+| Detected | ·　· | Two taps, at the start and halfway through |
 | Thinking | — | One breath |
 | Processing | · — · — | Alternating short and long beats |
 | Complete | · · — | Two taps and a held finish |
 | Attention | — · · | A long call and two quick taps |
 | Rainbow | Continuous spectrum | A smooth color cycle |
 
-Each loop lasts four seconds at 1×. The light speed can be 0.5×, 1×, 1.5× or 2×. It changes the signal without retiming the body or recording. Choose **Pulse** for a soft rise and fall or **On / off** for sharp transitions. In **Rhythm**, tap a dot or bar to change its length. Use **+ Short**, **+ Long** or backspace to make a sequence of one to five beats. **Reset** restores the selected pattern. These cues use the timing of dots and dashes for expression. They do not spell words. The edits last until the page closes.
+The default **2×** speed gives a two-second loop, with **Detected** flashing once per second. Select 0.5×, 1× or 1.5× for a slower loop. Light speed leaves the body and recording alone. Choose **Pulse** for a soft rise and fall or **On / off** for sharp transitions. In **Rhythm**, tap a dot or bar to change its length. Use **+ Short**, **+ Long** or backspace to make a sequence of one to five beats. **Reset** restores the selected pattern. These cues use the timing of dots and dashes for expression. They do not spell words. The edits last until the page closes.
 
 Enable **Loop light only** to hold the current pose, stop speech and preview just the antenna. Choosing a moving light while the body is paused starts this mode. Video and Frames then export one silent light loop. Press Play to bring back the gesture. Pause or scrub to hold a particular color. Set **Halo opacity** to zero to remove the soft outline.
 
@@ -113,7 +113,7 @@ function updateCharacter(delta) {
 
 Adjust the halo with `lamp?.setHalo(0.7, 3.12)`. The first value is opacity from 0 to 1. The second is the sprite diameter relative to the ball diameter. Pass `{haloOpacity: 0.93, haloScale: 3.12, spillStrength: 2.15}` as the optional second argument to `createAntennaSignal` to tune all three effects.
 
-Use lowercase state IDs such as `setState("thinking")` or `setState("rainbow")`. Studio’s On uses the ID `steady`. The third argument selects the editable Studio rhythms. For a fast, crisp completion code, call `lamp?.update("complete", elapsed * 2, {style:"flat", pattern:"..-"})`. Omit the third argument to use the original Blender and USD curves. For a one-time event, change back to `off` after its first cycle. The module also exports `signalLevel(state, seconds)` for sampling a 0–1 value. `createAntennaSignal` returns a null controller for models without N’KaoJai’s antenna tip.
+Use lowercase state IDs such as `setState("thinking")` or `setState("rainbow")`. Studio’s On uses the ID `steady`. The third argument selects the editable Studio rhythms. To match the default Detected cue, use `lamp?.update("detected", elapsed * 2, {style:"pulse"})`. For a crisp completion code, call `lamp?.update("complete", elapsed * 2, {style:"flat", pattern:"..-"})`. Omit the third argument to use the original Blender and USD curves. For a one-time event, change back to `off` after its first cycle. The module also exports `signalLevel(state, seconds)` for sampling a 0–1 value. `createAntennaSignal` returns a null controller for models without N’KaoJai’s antenna tip.
 
 ## Rebuild the single HTML file
 
@@ -123,5 +123,7 @@ The finished viewer requires no tooling. To update its embedded models, install 
 npm ci
 node build.cjs
 ```
+
+With Node.js 22 or newer, run `node check-signals.mjs` in the same folder to check pulse timing, hard on/off transitions, the Rainbow color cycle, tip isolation and loop boundaries for both embedded characters.
 
 Keep the bundled Outfit font and license in `../../Materials/Outfit.ttf` and `../../Materials/Outfit-OFL.txt`. The default paths are `../../Basic/Basic.glb`, `../../Full/Full.glb` and `../index.html`, relative to the source folder. The builder reads the four MP3s listed above from `../../Voice/` and their matching JSON sentence timings. Missing recordings leave their clips silent. To override the paths, use `node build.cjs Basic.glb Full.glb viewer.html Intro-TH.mp3 Intro-EN.mp3`. Keep Intro-TH2.mp3 and Intro-TH3.mp3 next to Intro-TH.mp3. Both source models use +Y up and face +Z. The renderer normalizes display size only. Dependency licenses are embedded at the end of the HTML source.

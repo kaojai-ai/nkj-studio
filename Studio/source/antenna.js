@@ -9,7 +9,7 @@ export const SIGNAL_SECONDS = 4;
 export const SIGNAL_STATES = [
   {id:"off", name:"Off"},
   {id:"steady", name:"On"},
-  {id:"detected", name:"Detected", pattern:"."},
+  {id:"detected", name:"Detected", pattern:".."},
   {id:"thinking", name:"Thinking", pattern:"-"},
   {id:"processing", name:"Processing", pattern:".-.-"},
   {id:"complete", name:"Complete", pattern:"..-"},
@@ -27,6 +27,12 @@ export function patternFor(state){
 // Each dash lasts three dot units. Leave an extra pause at the loop seam.
 // Sparse codes keep their short taps. The thinking cue gets a whole breath.
 function codedLevel(state,t,style,pattern){
+  // The two detection beats start half a loop apart, even if one is long.
+  if(state==="detected"&&pattern.length===2){
+    const half=SIGNAL_SECONDS/2;
+    pattern=pattern[t<half?0:1];
+    t%=half;
+  }
   if(state==="thinking"&&pattern==="-"){
     return style==="flat" ? Number(t<3) : .18+.82*Math.sin(Math.PI*t/SIGNAL_SECONDS)**2;
   }

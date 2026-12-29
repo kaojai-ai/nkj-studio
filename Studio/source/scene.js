@@ -315,7 +315,7 @@ export class StudioScene {
     this.bg="studio";this.shadow=true;this.style="original";
     this.time=0;this.centroid=V();
     this.signalState="off";this.signalOffset=0;this.signalLevel=0;
-    this.signalSpeed=1;this.signalStyle="pulse";this.signalPatterns=new Map();
+    this.signalSpeed=2;this.signalStyle="pulse";this.signalPatterns=new Map();
     this.signalSolo=false;
     this.resize();
   }
