@@ -1,13 +1,14 @@
 import {actionKey,canonical,extremes,canTalk,introductions,introCode,isTalking} from "./expressions.js";
 import {prepareAudio,readVoice,readIntro,startVoice,pauseVoice,voiceClock} from "./voice.js";
 import {SIGNAL_STATES,SIGNAL_SECONDS,signalLevel,patternFor,MAX_BEATS} from "./antenna.js";
-import {gunzipSync} from "fflate";
+import {CAST,FORMS,library,bindPicker} from "./cast.js";
+import {snapshot,morphForms,MORPH_SECONDS} from "./transition.js";
 import {$,all,pressed,rangeFill,clipIcon,initIcons,updateIcon,nice,notify} from "./common.js";
 import {StudioScene,loadModel,disposeModel} from "./scene.js";
 import {bindExport} from "./export.js";
 
 initIcons();
-const models=new Map();
+let models=new Map(),character="KaoJai",modelBytes,setTitle,openingPose=true;
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 let view,playing=false,spinning=false,repeat=true,loading=false;
 let currentTab="motion",activeForm="Full",lastDirection,faceControls=[];
@@ -96,11 +97,17 @@ function displayName(entry){
 function takeDuration(entry){
   return (!view.model.custom&&intros[introCode(entry)]?.duration)||entry.clip.duration;
 }
-function pickAction(entry,autoplay=true){
-  setPlaying(false);
+function pickAction(entry,autoplay=true,keep=null){
+  openingPose=false;
+  const sameVoice=keep?.voice&&(keep.voice===view.intros[introCode(entry)]||canTalk(entry)&&keep.voice===view.recording);
+  if(!sameVoice)setPlaying(false);
   const version=++actionVersion;
   view.select(entry);
-  view.setPose(0);
+  if(keep){
+    view.model.expression=keep.expression;
+    view.signalOffset=keep.phase-keep.time*view.signalSpeed;
+  }
+  view.setPose(keep?.time||0);
   configureTimeline();renderVoicePanel();timeline();syncFace();
   const code=introCode(entry);
   if(!view.model.custom&&code&&!view.activeVoice&&intros[code]?.audio){
@@ -124,7 +131,11 @@ function pickAction(entry,autoplay=true){
     return;
   }
   $("exportBtn").disabled=false;
-  setPlaying(autoplay&&Boolean(entry));
+  if(!sameVoice)setPlaying(autoplay&&Boolean(entry));
+  if(keep?.solo&&view.pulsing){
+    view.signalSolo=true;
+    syncSignal();
+  }
 }
 
 function filterActions(next){
@@ -162,11 +173,15 @@ function renderActions(kept){
     note.style.gridColumn="1 / -1";$("actions").append(note);
   }
   $("filter").hidden=custom||!clips.some(canTalk);
-  const opening=view.model.label==="Full"?"wave":"dance";
-  const first=clips.find(c=>c.label===kept) || (!custom&&clips.find(c=>actionKey(c)===opening)) || ordered[0];
+  const opening=CAST[character].start[FORMS.indexOf(view.model.label)];
+  const same=kept&&!kept.opening&&clips.find(c=>c.label===kept.label);
+  const fallback=kept?.label==="Explain"&&view.recording&&clips.find(c=>actionKey(c)==="speak");
+  const first=kept?.rest?null:same||fallback||(!custom&&clips.find(c=>actionKey(c)===opening))||ordered[0];
   const keepGroup=!$("filter").hidden&&first&&all(".action").some(b=>+b.dataset.id===first.id&&b.dataset.kind===group);
   filterActions(keepGroup?group:"all");
-  pickAction(first,!reduceMotion);
+  if(kept&&!(same||fallback||kept.rest))kept.time=0;
+  pickAction(first,kept?kept.playing:!reduceMotion,kept);
+  openingPose=!custom&&!same&&!fallback&&!kept?.rest;
 }
 
 function renderVoicePanel(){
@@ -179,7 +194,8 @@ function renderVoicePanel(){
   const use=clips.some(c=>actionKey(c)==="explain")?"Speak or Explain":"Speak";
   $("voiceName").textContent=intro?displayName(current):voice?.name||"Dialogue";
   $("voiceName").title=$("voiceName").textContent;
-  $("voiceCaption").textContent=intro?(intros[intro]?.audio?"Recording":"Silent take")+" · "+takeDuration(current).toFixed(2)+" s"
+  const recorded=character==="KaoJai"?"Recording":"N'KaoJai demo";
+  $("voiceCaption").textContent=intro?(intros[intro]?.audio?recorded:"Silent take")+" · "+takeDuration(current).toFixed(2)+" s"
     :live?live.duration.toFixed(2)+" s · Local":"For "+use;
   const captions=$("captions");
   captions.replaceChildren();captions.hidden=true;
@@ -427,9 +443,18 @@ function bindSignal(){
 }
 function showModel(model,keep=false){
   const first=!view.model || !lastDirection;
-  const kept=keep&&view.model?.current?.label;
+  const previous=view.model;
+  const kept=keep&&!previous?.custom?{
+    label:previous.current?.label,rest:!previous.current,time:view.time,playing,
+    opening:openingPose,expression:{...previous.expression},phase:view.signalTime,
+    solo:view.signalSolo,voice:view.activeVoice,pan:view.controls.target.clone().sub(view.centroid)
+  }:null;
+  const from=kept&&!reduceMotion&&previous.character===model.character?snapshot(view):null;
+  finishChange();
   if(!model.custom)activeForm=model.label;
   view.setModel(model);
+  const subject=model.custom?model.label:CAST[model.character].name+" "+model.label;
+  view.canvas.setAttribute("aria-label",subject+". Drag to orbit. Scroll or pinch to zoom.");
   styleActive("[data-form]","form",model.custom?null:model.label);
   $("customFile").hidden=!model.custom;
   $("customFile").querySelector("span").textContent=model.label;
@@ -437,8 +462,72 @@ function showModel(model,keep=false){
   renderActions(kept);
   chooseTab(currentTab);renderSignal();
   if(first||model.custom)setAngle("studio");
+  if(kept){
+    view.camera.position.add(kept.pan);
+    view.controls.target.add(kept.pan);
+    view.controls.update();
+  }
   cameraChanged();
-  view.resize();view.draw();
+  view.resize();
+  if(from){
+    view.morph=morphForms(view,from);
+    view.morph?.update(0);
+  }
+  view.draw();
+  lastTime=performance.now();
+}
+
+function finishChange(){
+  if(!view.morph)return;
+  view.morph.dispose();
+  view.morph=null;
+}
+
+// Parse only the selected character. Keep the three forms ready to switch,
+// then release the old family's geometries, skeletons and GPU materials.
+async function chooseCharacter(id){
+  if(loading||view.busy||id===character&&!view.model?.custom&&models.size)return;
+  if(id===character&&models.size){
+    const previous=view.model;
+    showModel(models.get(activeForm));
+    if(previous.custom)disposeModel(previous);
+    return;
+  }
+  loading=true;
+  const next=new Map(),previous=view.model,first=!models.size;
+  const old=models;
+  $("character").disabled=true;
+  $("exportBtn").disabled=true;
+  const wait=setTimeout(()=>{
+    $("loading").textContent="Opening "+CAST[id].name+"…";
+    $("loading").hidden=false;
+  },250);
+  try{
+    for(const form of FORMS){
+      const model=await loadModel(modelBytes(id,form),form);
+      model.character=id;
+      next.set(form,model);
+    }
+    finishChange();
+    view.thumbnails(next);
+    for(const [form,model] of next)$(form.toLowerCase()+"Img").src=model.thumbnail;
+    character=id;models=next;
+    setTitle(id);
+    showModel(models.get(activeForm),!first);
+    for(const model of old.values())disposeModel(model);
+    if(previous?.custom)disposeModel(previous);
+    for(const button of all("[data-form]"))button.disabled=false;
+  }catch(error){
+    if(first)throw error;
+    console.error(error);
+    notify("Couldn’t open "+CAST[id].name+". Try a fresh copy of Studio.");
+    for(const model of next.values())disposeModel(model);
+  }finally{
+    clearTimeout(wait);
+    $("loading").hidden=true;
+    $("character").disabled=false;
+    loading=false;
+  }
 }
 
 function setBackground(bg){
@@ -490,8 +579,8 @@ function bindView(){
     setSpin(false);
   });
   $("rest").onclick=()=>pickAction(null,false);
-  $("scrub").oninput=e=>{setPlaying(false);view.signalOffset=0;view.setPose(+e.target.value);timeline();syncFace()};
-  $("start").onclick=()=>{setPlaying(false);view.signalOffset=0;view.setPose(0);timeline();syncFace()};
+  $("scrub").oninput=e=>{openingPose=false;setPlaying(false);view.signalOffset=0;view.setPose(+e.target.value);timeline();syncFace()};
+  $("start").onclick=()=>{openingPose=false;setPlaying(false);view.signalOffset=0;view.setPose(0);timeline();syncFace()};
   $("play").onclick=togglePlay;
   $("loop").onclick=()=>{repeat=!repeat;pressed($("loop"),repeat);if(playing&&view.activeVoice)setPlaying(true)};
   $("speed").onchange=()=>{$("speedName").textContent=$("speed").selectedOptions[0].textContent;if(playing&&view.activeVoice)setPlaying(true)};
@@ -565,6 +654,11 @@ function animate(now){
       view.signalOffset=(view.signalOffset+delta*view.signalSpeed)%SIGNAL_SECONDS;
       view.updateSignal();syncSignal();
     }
+    if(view.morph){
+      view.morph.elapsed+=Math.min(.085,delta);
+      if(view.morph.elapsed>=MORPH_SECONDS)finishChange();
+      else view.morph.update(view.morph.elapsed/MORPH_SECONDS);
+    }
     if(spinning)view.rotate(delta*Math.PI/6);
     if(view.dirty)view.draw();
   }
@@ -576,24 +670,15 @@ async function start(){
     view.intros={};
     const data=JSON.parse($("data").textContent);
     $("data").remove();
-    for(const form of ["Basic","Full"]){
-      const binary=atob(data[form]);
-      const zipped=new Uint8Array(binary.length);
-      for(let i=0;i<binary.length;i++)zipped[i]=binary.charCodeAt(i);
-      const raw=gunzipSync(zipped);
-      const model=await loadModel(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength),form);
-      models.set(form,model);
-      view.setModel(model);view.angle("studio");
-      if(form==="Full")view.select(model.clips.find(c=>/wave/i.test(c.label)));
-      $(form.toLowerCase()+"Img").src=view.thumbnail();
-    }
-    bindView();bindImport();bindExport(view,{pause:pauseVoice,resume:()=>{if(playing&&view.activeVoice)setPlaying(true)}});
-    showModel(models.get(activeForm));
-    $("loading").hidden=true;
-    for(const button of all("[data-form],#exportBtn"))button.disabled=false;
+    modelBytes=library(data.models);
+    setTitle=bindPicker(data.portraits,chooseCharacter);
+    bindView();bindImport();
+    bindExport(view,{pause:()=>{finishChange();pauseVoice()},resume:()=>{if(playing&&view.activeVoice)setPlaying(true)}});
+    await chooseCharacter(character);
     lastTime=performance.now();requestAnimationFrame(animate);
   }catch(error){
     console.error(error);
+    $("loading").hidden=false;
     $("loading").textContent=view?"The embedded models could not load. Try a fresh copy of the studio.":"WebGL 2 is unavailable. Open this HTML file in a recent browser with hardware acceleration enabled.";
   }
 }

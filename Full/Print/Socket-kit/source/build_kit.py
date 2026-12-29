@@ -1,4 +1,4 @@
-"""Fabrication derivative for the 100 mm NKJ (N'KaoJai) Wave pose. All dimensions are mm."""
+"""Fabrication derivative for the 100 mm N'KaoJai Wave pose. All dimensions are mm."""
 from __future__ import annotations
 
 import argparse
@@ -211,7 +211,7 @@ def three_mf(path, pack):
     """Keep five independent objects in shared assembly coordinates."""
     data = """<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
-<metadata name="Title">NKJ (N'KaoJai) · Wave · Assembly reference · 100 mm</metadata>
+<metadata name="Title">N'KaoJai · Wave · Assembly reference · 100 mm</metadata>
 <resources><basematerials id="1">
 <base name="KaoJai teal" displaycolor="#11BAA6"/>
 <base name="White" displaycolor="#FFFFFF"/>

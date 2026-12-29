@@ -100,7 +100,7 @@ function sequenceWriter(name,samples){
 export function bindExport(view,hooks){
   let type="png",working=false,canceled=false,previewURL=null;
   const dialog=$("output");
-  const name=()=>view.model.custom?clean(view.model.label.replace(/\.glb$/i,"")):"NKaoJai-"+view.model.label;
+  const name=()=>view.model.custom?clean(view.model.label.replace(/\.glb$/i,"")):"N"+view.model.character+"-"+view.model.label;
   const label=()=>clean(view.model.current?.label||"Rest")+(view.activeSignal!=="off"?"-"+view.activeSignal:"");
   function parameters(){
     const [w,h]=$("resolution").value==="viewport"

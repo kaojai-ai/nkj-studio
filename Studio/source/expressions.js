@@ -1,5 +1,5 @@
 // Only these four performances depart from the standard face.
-// Speech changes the curvature and length of the existing smile stroke.
+// Speech shapes follow the active character’s mouth.
 export const extremes={
   sorry:{label:"Sorry",targets:["sorryr","sorryl","concern","teardrop"]},
   euphoria:{label:"Euphoria",targets:["joyr","joyl","grin"]},
@@ -29,7 +29,7 @@ export function applyExpression(model){
     const name=canonical(morph.name);
     for(const item of morph.items){
       const mesh=canonical(item.mesh.name);
-      if(!/^(?:eye|smile|tear|mouth)/.test(mesh))continue;
+      if(!/^(?:eye|smile|tear|mouth|tongue)/.test(mesh))continue;
       // This runs after animation evaluation. item.base is restored before
       // each mixer update, so temporary overrides cannot leak into other clips.
       const weight=allowed?.includes(name)?(auto?item.base:strength):0;

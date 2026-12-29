@@ -109,8 +109,8 @@ export async function loadModel(buffer,label,custom=false){
       morphs.get(name).items.push({mesh:node,i,base:node.morphTargetInfluences[i]});
     }
   });
-  if(!custom&&label==="Full"){
-    // A neutral bind pose lives beneath the GLB’s opening Wave pose.
+  if(!custom&&label!=="Basic"){
+    // Fit the viewport to the neutral bind pose below the opening performance.
     const skeletons=new Set(meshes.map(m=>m.skeleton).filter(Boolean));
     for(const skeleton of skeletons)skeleton.pose();
     root.updateMatrixWorld(true);
@@ -268,7 +268,6 @@ export class StudioScene {
     this.changed=changed;
     this.renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true,powerPreference:"high-performance"});
     this.canvas=this.renderer.domElement;
-    this.canvas.setAttribute("aria-label","N’KaoJai model. Drag to orbit. Scroll or pinch to zoom.");
     surface.appendChild(this.canvas);
     this.renderer.shadowMap.enabled=true;
     this.renderer.shadowMap.type=T.VSMShadowMap;
@@ -486,10 +485,21 @@ export class StudioScene {
     this.draw(camera,bg,shadow);
     return this.canvas;
   }
-  thumbnail(){
-    const canvas=this.capture({w:180,h:180,bg:"clear",shadow:false});
-    const url=canvas.toDataURL();
-    this.resize();
-    return url;
+  thumbnails(models){
+    const stage=new T.Scene();
+    for(const source of this.scene.children)if(source.isLight)stage.add(source.clone());
+    const camera=new T.OrthographicCamera(-1.81,1.81,1.81,-1.81,.1,100);
+    this.renderer.setSize(156,156,false);
+    this.renderer.setClearColor(0,0);
+    for(const model of models.values()){
+      stage.add(model.root);
+      const center=model.rest.getCenter(V());
+      camera.position.copy(center).add(V(1,1.3,10));
+      camera.lookAt(center);
+      this.renderer.render(stage,camera);
+      model.thumbnail=this.canvas.toDataURL("image/png");
+      stage.remove(model.root);
+    }
+    this.renderer.setSize(this.w,this.h,false);
   }
 }

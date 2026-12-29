@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { SIGNAL_STATES, SIGNAL_SECONDS, patternFor, signalLevel, createAntennaSignal } from "./antenna.js";
+import { CAST, FORMS } from "./cast.js";
 import { StudioScene } from "./scene.js";
 
 const near = (a,b) => assert(Math.abs(a-b)<1e-6, `${a} differs from ${b}`);
@@ -39,8 +40,9 @@ for(const style of ["pulse","flat"]){
   near(signalLevel("detected",2.2,{style,pattern:"."}),0);
 }
 
-for(const form of ["Basic","Full"]){
-  const bytes=readFileSync(new URL("../../"+form+"/"+form+".glb",import.meta.url));
+for(const id of Object.keys(CAST))for(const form of FORMS){
+  const path=id==="KaoJai"?form:"Cast/"+id;
+  const bytes=readFileSync(new URL("../../"+path+"/"+form+".glb",import.meta.url));
   const gltf=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),"");
   const root=gltf.scene;
   const signal=createAntennaSignal(root);
@@ -71,5 +73,5 @@ for(const form of ["Basic","Full"]){
     }
   }
   signal.dispose();
-  console.log(form, gltf.animations.length, "clips, four speeds, signal isolation and loop boundaries passed");
+  console.log(id,form, gltf.animations.length, "clips, four speeds, signal isolation and loop boundaries passed");
 }

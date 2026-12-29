@@ -2,8 +2,10 @@
 
 Run from a directory containing the input and output roots:
     python print_models.py --parts parts --out NKaoJai
-The inputs are parts/{Basic,Full}/*.stl, Z-up, front -Y, X/Y centered on
-the shell. Use Face or White in names for white. Eye and mouth take precedence.
+By default the inputs are parts/{Basic,Full}/*.stl. Use --form Mini with
+parts/Mini/*.stl for the compact form. All forms are Z-up with front -Y
+and X/Y centered on the shell. Use Face or White in names for white.
+Eye and mouth take precedence.
 """
 from __future__ import annotations
 import argparse
@@ -78,7 +80,7 @@ def build(parts, form, sole_trim):
         solids["Plinth"] = plinth().as_original()
     names = {sh.original_id(): name for name, sh in solids.items()}
     shape = m.Manifold.batch_boolean(list(solids.values()), m.OpType.Add)
-    if form == "Full" and sole_trim > 0:
+    if form != "Basic" and sole_trim > 0:
         shape = shape.trim_by_plane((0, 0, 1), 0)
     # Trim sub-micron slivers before conversion to binary STL single precision.
     shape = shape.with_precision(1e-5).remove_degenerates()
@@ -119,13 +121,13 @@ def write_3mf(path, mesh, colors, form):
 </Relationships>"""
     model = f"""<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
-<metadata name="Title">NKJ (N'KaoJai) · {form} · 100 mm</metadata>
+<metadata name="Title">N'KaoJai · {form} · 100 mm</metadata>
 <resources>
 <basematerials id="1">
 <base name="KaoJai teal" displaycolor="#11BAA6"/>
 <base name="White" displaycolor="#FFFFFF"/>
 </basematerials>
-<object id="2" type="model" name="NKJ (N'KaoJai) {form}" pid="1" pindex="0">
+<object id="2" type="model" name="N'KaoJai {form}" pid="1" pindex="0">
 <mesh><vertices>
 """
     model += "".join(f'<vertex x="{x:.9g}" y="{y:.9g}" z="{z:.9g}"/>\n'
@@ -187,7 +189,7 @@ def check_stl(path, expected_count, form):
     area = mesh.area_faces[contact].sum()
     require(area > 160, "Limited build plate contact")
     patches = floor_regions(mesh, contact)
-    require(patches == (2 if form == "Full" else 1), "Unexpected support patches")
+    require(patches == (1 if form == "Basic" else 2), "Unexpected support patches")
     max_angle = float(np.degrees(mesh.face_adjacency_angles).max())
     require(max_angle < 165, "Folded facets in STL")
     points = mesh.vertices[np.unique(mesh.faces[contact]), :2]
@@ -232,15 +234,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parts", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--form", choices=["Basic", "Full"])
-    parser.add_argument("--sole-trim", type=float, default=0.10, help="Flat sole trim in mm")
+    parser.add_argument("--form", choices=["Basic", "Mini", "Full"])
+    parser.add_argument("--sole-trim", type=float,
+                        help="Flat sole trim in mm (Full 0.10, Mini 0.80)")
     args = parser.parse_args()
-    for label in ([args.form] if args.form else ["Basic", "Full"]):
-        output(args.parts, args.out, label, args.sole_trim)
-    if not args.form:
-        source = args.out / "Full" / "Print" / "source"
+    forms = [args.form] if args.form else ["Basic", "Full"]
+    for label in forms:
+        # Mini's rounded feet need a wider contact patch under the shell.
+        trim = 0.80 if label == "Mini" else 0.10
+        output(args.parts, args.out, label, trim if args.sole_trim is None else args.sole_trim)
+    if not args.form or args.form == "Mini":
+        source = args.out / (args.form or "Full") / "Print" / "source"
         source.mkdir(parents=True, exist_ok=True)
         with ZipFile(source / "parts.zip", "w", compression=ZIP_DEFLATED, compresslevel=7) as archive:
             for component in sorted(args.parts.glob("*/*.stl")):
-                if component.parent.name in ("Basic", "Full"):
+                if component.parent.name in forms:
                     archive.write(component, f"parts/{component.parent.name}/{component.name}")

@@ -1,36 +1,47 @@
-# NKJ (N'KaoJai)
+# N'KaoJai
 
-Visit [NKJ Studio](https://kaojai-ai.github.io/nkj-studio/) or open the downloaded `index.html` in a current desktop browser with WebGL 2. This single file includes the Basic and Full models, four spoken takes, scripts and fonts. It needs no account, uploads or internet connection.
+Visit [NKJ Studio](https://kaojai-ai.github.io/nkj-studio/) or open the downloaded `index.html` in a current desktop browser with WebGL 2. This single file includes all four characters in Basic, Mini and Full, four spoken takes, scripts and fonts. It needs no account, uploads or internet connection.
 
 When a managed browser blocks local HTML, serve the **Studio folder** on a loopback address with `python -m http.server 44781 --bind 127.0.0.1` and open [the local viewer](http://127.0.0.1:44781/). Stop the server with Ctrl+C.
 
+## Choose a character
+
+Click the **colored name** at the top left. You can also focus it, press Enter, use the arrow keys and press Enter again. Escape closes the menu. The name, portrait and form thumbnails follow your choice.
+
+| Character | Look | Opening gestures for Basic, Mini and Full |
+| --- | --- | --- |
+| **N'KaoJai** | Teal, round eyes, single-stroke smile | Dance, Idle, Wave |
+| **N'KaoOk** | Rose gold, white daisy | Nod, Bow, Wai |
+| **N'KaoPan** | Orange, spinning propeller beanie, open smile | Celebrate, Dance, Dance |
+| **N'KaoPro** | Navy, black glasses, teal tie | Think, Present, Present |
+
 ## Pose the character
 
-1. Use the switch at the lower left of the 3D view. Pick **Full** for limbs or **Basic** for the floating shell. The initial Full pose is **Wave**.
-2. In **Motion**, choose a clip, then pause it or drag the timeline to hold a pose. Set **Rest pose** for the unanimated model. The repeat button changes preview playback.
+1. Pick a form at the lower left of the 3D view. **Basic** floats without limbs. **Mini** has compact arms and feet. **Full** has articulated mittens and broad toes. A short 3D transformation connects each pair. A device set to reduce motion switches immediately.
+2. In **Motion**, choose a clip, then pause it or drag the timeline to hold a pose. Set **Rest pose** for the unanimated model. The repeat button changes preview playback. If you choose an action, Studio keeps it across compatible forms and characters. Otherwise it starts the gesture listed above. Only Full has the reach for a wai.
 3. Everyday clips keep the round eyes and simple smile. **Motion → Emotion** plays **Sorry**, **Euphoria**, **Angry** or **Frightened** with full body movement. For a held face, choose one in **Face** and adjust **Intensity**. **Calm** or **Reset** restores the standard face. **Follow action** or a new action restores the animated expression.
 4. In **Look**, start with the original matte materials. Try **Plush**, **Vinyl** or **Flat**, change the lighting, choose a background or turn on the orthographic camera.
 5. Drag to orbit, use the wheel or pinch to zoom, and right-drag to pan. Pick a camera view in the upper left. **R** returns to the studio angle, **F** expands the viewport and **Space** toggles playback when no input has focus.
 
-**Open GLB** previews another self-contained, uncompressed model up to 100 MB. External resources and specialized mesh decoders are unsupported. Return to either built-in form at any time. Closing the tab clears local adjustments.
+**Open GLB** previews another self-contained, uncompressed model up to 100 MB. External resources and specialized mesh decoders are unsupported. Return to a built-in character by clicking the title or a form. Closing the tab clears local adjustments.
 
 ## Play or supply dialogue
 
 - The top of **Motion** offers **Thai hello**, **Thai tagline**, **Thai help** and **English intro**. Select a take to hear its recording. Each has a matching mouth animation in the GLB. The text panel highlights the current sentence. Use **Talk** to show just the spoken takes and dialogue actions.
-- **Speak** and Full’s **Explain** work silently without a recording. Go to the bottom of **Motion → Talk** and choose **Add voice** to open a WAV, MP3 or other browser-supported audio file under 100 MB. Studio starts **Speak**, or keeps **Explain** when already selected. The timeline follows the recording, repeating the body motion as needed.
+- **Speak** and **Explain** on Mini and Full work silently without a recording. Go to the bottom of **Motion → Talk** and choose **Add voice** to open a WAV, MP3 or other browser-supported audio file under 100 MB. Studio starts **Speak**, or keeps **Explain** when already selected. The timeline follows the recording, repeating the body motion as needed.
 - **Replace** changes the local take. The × button clears it and restores the silent actions. The four recorded takes keep their own audio. Closing this page clears your local recording. Studio never requests microphone access.
 - Set playback speed to **1×** for the original voice. Other speeds change its pitch as well. A clean, single-speaker take gives the best results. The local mouth movement estimates syllables from volume and frequency balance. It cannot identify words or match exact phonemes.
 
-The mouth keeps one continuous stroke during speech. The eyes stay round. Choosing a held face while speaking returns the character to the rest pose and stops the voice.
+The four takes are shared N'KaoJai demos. Import a new line for a different speaker. Only N'KaoPan has an open smile, with the tongue and mouth moving together. The other three keep one continuous stroke during speech. The eyes stay round. Choosing a held face while speaking returns the character to the rest pose and stops the voice.
 
 
 ## Antenna light
 
-Select **Signal** on either form. Only the ball changes material. The stem stays teal. A matching halo and local light follow the tip.
+Select **Signal** on any character or form. The ball changes material while its stem keeps the original color. On N'KaoPan the propeller hub lights up. A matching halo and local light follow the tip.
 
 | Studio loop | Starting rhythm | Use |
 | --- | --- | --- |
-| Off | Teal | Resting appearance |
+| Off | Original color | Resting appearance |
 | On | Constant yellow | A sustained light or a still |
 | Detected | ·　· | Two taps, at the start and halfway through |
 | Thinking | — | One breath |
@@ -57,11 +68,13 @@ For a silent animated body, the normal timeline fits whole cycles of both motion
 
 Video and Frames start at the beginning of the clip and omit its duplicate last frame. At 1×, use 24 fps to match the source. Enable **360° turntable** for a full camera orbit. Select **Hold current pose** for a silent orbit that freezes the body, face and light. A rest pose turns over four seconds at 1×. Use smaller frame dimensions or a lower frame rate on memory-limited devices. PNG sequences have a 600 MB in-memory limit. Captions are displayed in Studio only. Use the supplied .srt files for subtitles in an editor.
 
-Use the **Print** files for fabrication. Frozen GLBs retain separate, overlapping parts. They need further preparation for printing.
+Studio exports the selected character and form. The [transformation](../Guide/Form-change.mp4) is a Studio effect between separate rigs. Exports use the destination rig. The animated GLB keeps its original rig and default opening pose. Each companion also has a native Blender file under [Cast](../Cast).
+
+Use N'KaoJai’s **Print** files for fabrication. Frozen GLBs retain separate, overlapping parts. They need further preparation for printing.
 
 ## Drive speech in Three.js
 
-Copy `source/speech.js` into a web project. It accepts a decoded Web Audio `AudioBuffer` and an N’KaoJai scene loaded by `GLTFLoader`. Sample the curve after each animation update, using the current offset in the recording. The driver only changes the mouth. It returns `null` when the three speech targets are missing.
+Copy `source/speech.js` into a web project. It accepts a decoded Web Audio `AudioBuffer` and a bundled character scene loaded by `GLTFLoader`. Sample the curve after each animation update, using the current offset in the recording. The driver only changes the mouth. It returns `null` when the three speech targets are missing.
 
 ```js
 import { analyzeSpeech, createSpeechDriver } from "./speech.js";
@@ -124,6 +137,6 @@ npm ci
 node build.cjs
 ```
 
-With Node.js 22 or newer, run `node check-signals.mjs` in the same folder to check pulse timing, hard on/off transitions, the Rainbow color cycle, tip isolation and loop boundaries for both embedded characters.
+With Node.js 22 or newer, run `node check-signals.mjs` in the same folder to check pulse timing, hard on/off transitions, the Rainbow color cycle, tip isolation and loop boundaries for all twelve models. Run `node check-forms.mjs` for the character props, action counts, six transitions per character, interrupted changes and signal attachment.
 
-Keep the bundled Outfit font and license in `../../Materials/Outfit.ttf` and `../../Materials/Outfit-OFL.txt`. The default paths are `../../Basic/Basic.glb`, `../../Full/Full.glb` and `../index.html`, relative to the source folder. The builder reads the four MP3s listed above from `../../Voice/` and their matching JSON sentence timings. Missing recordings leave their clips silent. To override the paths, use `node build.cjs Basic.glb Full.glb viewer.html Intro-TH.mp3 Intro-EN.mp3`. Keep Intro-TH2.mp3 and Intro-TH3.mp3 next to Intro-TH.mp3. Both source models use +Y up and face +Z. The renderer normalizes display size only. Dependency licenses are embedded at the end of the HTML source.
+Keep the bundled Outfit font and license in `../../Materials/Outfit.ttf` and `../../Materials/Outfit-OFL.txt`. The builder reads one GLB per form under `../../Basic`, `../../Mini` and `../../Full`, and three per companion under `../../Cast/{KaoOk,KaoPan,KaoPro}`. It embeds the four title portraits from `portraits/` and writes `../index.html`. Shared binary ranges are stored once and restored byte for byte when you select a model. The builder reads the four MP3s listed above from `../../Voice/` and their matching JSON sentence timings. Missing recordings leave their clips silent. To override the paths, use `node build.cjs Basic.glb Full.glb viewer.html Intro-TH.mp3 Intro-EN.mp3`. Keep Intro-TH2.mp3 and Intro-TH3.mp3 next to Intro-TH.mp3. All source models use +Y up and face +Z. The renderer normalizes display size only. Dependency licenses are embedded at the end of the HTML source.

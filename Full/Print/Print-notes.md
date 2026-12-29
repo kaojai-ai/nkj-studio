@@ -1,4 +1,4 @@
-# NKJ (N'KaoJai) · Full · 100 mm
+# N'KaoJai · Full · 100 mm
 
 Open **Full-100mm.3mf** for a single solid with teal and white surface assignments. Use **Full-100mm.stl** for a single-color print or hand painting. If prompted, select millimeters. Keep Z upright, with the face toward −Y. Check that the total height reads 100 mm before slicing.
 

@@ -1,4 +1,4 @@
-# NKJ (N'KaoJai) · Full · 100 mm Wave
+# N'KaoJai · Full · 100 mm Wave
 
 This five-piece display prototype has four D-shaped pegs and matching sockets. The flat side sets each limb’s angle. The curved joint surfaces meet flush when the internal shoulders seat. One speech tail extends from the front. The back keeps its smooth rounded profile. Each arm flows into a rounded mitten with a sculpted thumb. The straight legs widen into domed toes. Each foot rests on a single flat sole.
 

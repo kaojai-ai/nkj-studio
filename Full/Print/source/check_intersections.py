@@ -2,10 +2,14 @@
 from pathlib import Path
 import bmesh
 import bpy
+import sys
 from mathutils.bvhtree import BVHTree
 
 root = Path(__file__).resolve().parents[3]
-for form in ["Basic", "Full"]:
+forms = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else ["Basic", "Full"]
+if not forms or not set(forms).issubset({"Basic", "Mini", "Full"}):
+    raise ValueError("Pass form names after --. Available forms are Basic, Mini and Full.")
+for form in forms:
     path = root / form / "Print" / f"{form}-100mm.stl"
     bpy.ops.wm.stl_import(filepath=str(path), use_mesh_validate=False)
     mesh = bmesh.new()

@@ -24,13 +24,48 @@ for(const lang of ["TH","TH2","TH3","EN"]){
     sentences:(metadata.sentences||[]).map(({text,start,end})=>({text,start,end}))
   };
 }
-const payload = {};
-for (const [i, form] of ["Basic", "Full"].entries()) {
-  const file = process.argv[i+2] || path.join(root, form, form+".glb");
-  const glb = fs.readFileSync(file);
-  if (glb.subarray(0,4).toString() !== "glTF" || glb.readUInt32LE(4) !== 2 || glb.readUInt32LE(8) !== glb.length)
-    throw new Error("Expected a complete glTF 2.0 binary in " + file);
-  payload[form] = zlib.gzipSync(glb,{level:9,mtime:0}).toString("base64");
+// Each variant carries the base rig’s animation and most of its geometry.
+// Store shared glTF buffer views once. Reconstruction is byte-exact, so
+// downloading an animated GLB returns the same file as the source tree.
+const {createHash}=require("node:crypto");
+const payload={models:{},portraits:{}};
+const pack=b=>zlib.gzipSync(b,{level:9,mtime:0}).toString("base64");
+function ranges(glb){
+  if (glb.subarray(0,4).toString()!=="glTF"||glb.readUInt32LE(4)!==2||glb.readUInt32LE(8)!==glb.length)
+    throw new Error("Expected a complete glTF 2.0 binary in "+root);
+  const size=glb.readUInt32LE(12);
+  const json=JSON.parse(glb.subarray(20,20+size).toString("utf8"));
+  return json.bufferViews.map(({byteOffset=0,byteLength:length})=>{
+    const start=28+size+byteOffset;
+    const id=createHash("sha256").update(glb.subarray(start,start+length)).digest("hex");
+    return {id,start,length};
+  });
+}
+const cast=["KaoJai","KaoOk","KaoPan","KaoPro"];
+for(const id of cast){
+  const portrait=path.join(__dirname,"portraits",id+".png");
+  payload.portraits[id]=fs.readFileSync(portrait).toString("base64");
+}
+for(const [form,file] of Object.entries({Basic:process.argv[2],Mini:null,Full:process.argv[3]})){
+  const base=fs.readFileSync(file||path.join(root,form,form+".glb"));
+  const shared=new Map(ranges(base).map(r=>[r.id,r.start]));
+  const family=payload.models[form]={KaoJai:{data:pack(base)}};
+  for(const id of cast.slice(1)){
+    const item=path.join(root,"Cast",id,form+".glb");
+    const source=fs.readFileSync(item);
+    const patch=Buffer.from(source),copies=[];
+    for(const {id:hash,start,length} of ranges(source)){
+      if(!shared.has(hash)||length<32)continue;
+      const offset=shared.get(hash);
+      patch.fill(0,start,start+length);
+      const last=copies.at(-1);
+      if(last&&last[0]+last[2]===start&&last[1]+last[2]===offset)last[2]+=length;
+      else copies.push([start,offset,length]);
+    }
+    family[id]={data:pack(patch),copies};
+    for(const [start,offset,length] of copies)base.copy(patch,start,offset,offset+length);
+    if(!patch.equals(source))throw new Error("Studio could not reconstruct "+item);
+  }
 }
 const font = fs.readFileSync(path.join(modules,"@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")).toString("base64");
 const outfit = fs.readFileSync(path.join(root,"Materials","Outfit.ttf")).toString("base64");

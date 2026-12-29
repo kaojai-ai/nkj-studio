@@ -5,22 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; img-src blob: data:; script-src 'unsafe-inline'; connect-src blob: data:; media-src blob:; worker-src blob:">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="Pose and animate NKJ in 3D. Play the Thai greetings, control the light on the antenna and export your own image or movie.">
+<meta name="description" content="Choose N'KaoJai, N'KaoOk, N'KaoPan or N'KaoPro. Pose and animate all three forms in 3D. Play the Thai greetings, control the light on the antenna and export your own image or movie.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2239%22%20height=%2240%22%20viewBox=%220%200%2044%2046%22%20aria-hidden=%22true%22%3E%20%3Cg%20fill=%22%230bb6a2%22%3E%3Cpath%20d=%22M19.8%206h4.4v6h-4.4z%22/%3E%3Ccircle%20cx=%2222%22%20cy=%225%22%20r=%224.8%22/%3E%3Cpath%20d=%22M1.5%2021Q1%2010%2012%2010H32Q42.5%2010%2042.5%2021V30Q42.5%2040%2032%2040H18L11.7%2045Q9%2046.4%209%2043.7V40Q1.5%2039%201.5%2030Z%22/%3E%3C/g%3E%20%3Cpath%20fill=%22white%22%20d=%22M6%2021Q6%2014%2013%2014H31Q38%2014%2038%2021V29Q38%2036%2031%2036H17L13%2039.6V36Q6%2036%206%2029Z%22/%3E%20%3Cg%20fill=%22%230caa99%22%3E%3Ccircle%20cx=%2215%22%20cy=%2223.5%22%20r=%223.25%22/%3E%3Ccircle%20cx=%2229%22%20cy=%2223.5%22%20r=%223.25%22/%3E%3C/g%3E%20%3Cpath%20d=%22M18.5%2028.8Q22%2032.8%2025.5%2028.8%22%20stroke=%22%230caa99%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22%20fill=%22none%22/%3E%20%3C/svg%3E">
-<title>NKJ (N'KaoJai)</title>
+<title>N'KaoJai</title>
 <style>/*CSS*/</style>
 </head>
 <body>
 <header>
-  <h1 class="brand">
-    <svg width="39" height="40" viewBox="0 0 44 46" aria-hidden="true">
-      <g fill="#0bb6a2"><path d="M19.8 6h4.4v6h-4.4z"/><circle cx="22" cy="5" r="4.8"/><path d="M1.5 21Q1 10 12 10H32Q42.5 10 42.5 21V30Q42.5 40 32 40H18L11.7 45Q9 46.4 9 43.7V40Q1.5 39 1.5 30Z"/></g>
-      <path fill="white" d="M6 21Q6 14 13 14H31Q38 14 38 21V29Q38 36 31 36H17L13 39.6V36Q6 36 6 29Z"/>
-      <g fill="#0caa99"><circle cx="15" cy="23.5" r="3.25"/><circle cx="29" cy="23.5" r="3.25"/></g>
-      <path d="M18.5 28.8Q22 32.8 25.5 28.8" stroke="#0caa99" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-    </svg>
-    <strong>NKJ (N'KaoJai)</strong>
-  </h1>
+  <div id="castPicker">
+    <h1 class="brand">
+      <button id="character" aria-haspopup="listbox" aria-expanded="false" aria-controls="castList" title="Choose character" disabled>
+        <img id="portrait" alt=""><strong>N'KaoJai</strong><i data-icon="down"></i>
+      </button>
+    </h1>
+    <div id="castList" role="listbox" aria-label="Choose character" hidden></div>
+  </div>
   <div class="buttons">
     <input type="file" accept=".glb" id="file" hidden>
     <button class="btn outline" id="open" title="Open a local .glb file" aria-label="Open GLB"><i data-icon="folder"></i><span>Open GLB</span></button>
@@ -56,6 +55,7 @@
       </div>
       <div id="forms" role="group" aria-label="Character form">
         <button class="form" data-form="Basic" title="Basic form" aria-pressed="false" disabled><img id="basicImg" alt="">Basic</button>
+        <button class="form" data-form="Mini" title="Mini form" aria-pressed="false" disabled><img id="miniImg" alt="">Mini</button>
         <button class="form" data-form="Full" title="Full form" aria-pressed="true" disabled><img id="fullImg" alt="">Full</button>
       </div>
       <div id="hint"><i data-icon="drag"></i>Drag to orbit<span>·</span><span id="zoomHint">Scroll to zoom</span></div>

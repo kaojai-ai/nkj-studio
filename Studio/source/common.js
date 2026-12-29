@@ -15,7 +15,7 @@ export const nice = text => text.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/[_|
   .replace(/\s+/g," ").trim().replace(/^./, x=>x.toUpperCase());
 
 export function cleanClip(name){
-  return nice(name).replace(/^(?:(?:N ?Kao ?Jai|Kao ?Jai|Armature|Rig|Action|Basic|Full|Form|Loop|\d+)\s+)+/i,"")
+  return nice(name).replace(/^(?:(?:N ?Kao ?Jai|Kao ?Jai|Armature|Rig|Action|Basic|Mini|Full|Form|Loop|\d+)\s+)+/i,"")
     .replace(/\s+(?:loop|action|armature|001|rig)$/i,"") || nice(name);
 }
 

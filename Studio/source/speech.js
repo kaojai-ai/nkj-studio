@@ -1,5 +1,5 @@
 /**
- * Dialogue to a single curved stroke. Accepts a decoded Web Audio AudioBuffer.
+ * Dialogue to the character’s mouth controls. Accepts a decoded Web Audio AudioBuffer.
  * The analysis runs once, entirely in memory, and can be sampled in any order.
  * It estimates articulation from level and spectral balance, without transcription.
  */
@@ -75,26 +75,27 @@ export function analyzeSpeech(buffer){
 
 /**
  * Call apply(track, seconds) after mixer.update(delta), with a track returned
- * by analyzeSpeech(). Only the smile mesh is affected. Eyes remain untouched.
+ * by analyzeSpeech(). Animate all mouth layers together, including KaoPan’s tongue.
  */
 export function createSpeechDriver(root){
-  let mouth;
+  const layers=[];
   root.traverse(node=>{
     if(!node.isMesh||!node.morphTargetDictionary||!node.morphTargetInfluences)return;
     const lookup=new Map(Object.entries(node.morphTargetDictionary).map(([name,i])=>[key(name),i]));
-    if(shapes.every(s=>lookup.has(s)))mouth={node,indices:shapes.map(s=>lookup.get(s))};
+    if(shapes.every(s=>lookup.has(s)))layers.push({node,indices:shapes.map(s=>lookup.get(s))});
   });
-  if(!mouth)return null;
-  const {node,indices}=mouth;
-  const clear=()=>node.morphTargetInfluences.fill(0);
+  if(!layers.length)return null;
+  const clear=()=>layers.forEach(({node})=>node.morphTargetInfluences.fill(0));
   function apply(track,seconds){
     const w=track.at(seconds);
     clear();
-    const out=node.morphTargetInfluences;
-    out[indices[0]]=w.SpeakWide;
-    out[indices[1]]=w.SpeakSmall;
-    out[indices[2]]=w.SpeakDeep;
+    for(const {node,indices} of layers){
+      const out=node.morphTargetInfluences;
+      out[indices[0]]=w.SpeakWide;
+      out[indices[1]]=w.SpeakSmall;
+      out[indices[2]]=w.SpeakDeep;
+    }
     return w;
   }
-  return {mesh:node,apply,clear};
+  return {mesh:layers[0].node,apply,clear};
 }
