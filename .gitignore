@@ -1,0 +1,7 @@
+**/__pycache__/
+**/node_modules/
+*.blend[0-9]*
+.DS_Store
+.env*
+/Full/Print/source/parts/
+/site/

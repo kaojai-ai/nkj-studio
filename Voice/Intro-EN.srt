@@ -1,0 +1,7 @@
+1
+00:00:00,290 --> 00:00:03,870
+My name is N-K-J, your business sidekick.
+
+2
+00:00:04,340 --> 00:00:08,810
+N-K-J is an AI agent, but we’re on TEAM HUMAN.

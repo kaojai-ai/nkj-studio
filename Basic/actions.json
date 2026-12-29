@@ -1,0 +1,62 @@
+{
+  "form": "Basic",
+  "fps": 24,
+  "loopFrames": {
+    "Idle": 72,
+    "Bounce": 32,
+    "Dance": 96,
+    "LookAround": 84,
+    "Think": 72,
+    "Bow": 60,
+    "Celebrate": 72,
+    "Nod": 48,
+    "ShakeHead": 48,
+    "Listen": 72,
+    "Speak": 96,
+    "IntroThai": 87,
+    "TaglineThai": 38,
+    "HelpThai": 93,
+    "IntroEnglish": 216,
+    "Sorry": 96,
+    "Euphoria": 72,
+    "Angry": 72,
+    "Frightened": 72
+  },
+  "controls": [
+    "Root",
+    "Shell",
+    "Eyes",
+    "Smile",
+    "Antenna",
+    "Tip"
+  ],
+  "expressions": {
+    "Eye.R": [
+      "Blink.R",
+      "Joy.R",
+      "Sorry.R",
+      "Angry.R",
+      "Wide.R"
+    ],
+    "Eye.L": [
+      "Blink.L",
+      "Joy.L",
+      "Sorry.L",
+      "Angry.L",
+      "Wide.L"
+    ],
+    "Smile": [
+      "Grin",
+      "Thoughtful",
+      "Concern",
+      "Firm",
+      "Gasp",
+      "SpeakWide",
+      "SpeakSmall",
+      "SpeakDeep"
+    ],
+    "Tear": [
+      "TearDrop"
+    ]
+  }
+}

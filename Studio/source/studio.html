@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; img-src blob: data:; script-src 'unsafe-inline'; connect-src blob: data:; media-src blob:; worker-src blob:">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Pose and animate NKJ in 3D. Play the Thai greetings, control the light on the antenna and export your own image or movie.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2239%22%20height=%2240%22%20viewBox=%220%200%2044%2046%22%20aria-hidden=%22true%22%3E%20%3Cg%20fill=%22%230bb6a2%22%3E%3Cpath%20d=%22M19.8%206h4.4v6h-4.4z%22/%3E%3Ccircle%20cx=%2222%22%20cy=%225%22%20r=%224.8%22/%3E%3Cpath%20d=%22M1.5%2021Q1%2010%2012%2010H32Q42.5%2010%2042.5%2021V30Q42.5%2040%2032%2040H18L11.7%2045Q9%2046.4%209%2043.7V40Q1.5%2039%201.5%2030Z%22/%3E%3C/g%3E%20%3Cpath%20fill=%22white%22%20d=%22M6%2021Q6%2014%2013%2014H31Q38%2014%2038%2021V29Q38%2036%2031%2036H17L13%2039.6V36Q6%2036%206%2029Z%22/%3E%20%3Cg%20fill=%22%230caa99%22%3E%3Ccircle%20cx=%2215%22%20cy=%2223.5%22%20r=%223.25%22/%3E%3Ccircle%20cx=%2229%22%20cy=%2223.5%22%20r=%223.25%22/%3E%3C/g%3E%20%3Cpath%20d=%22M18.5%2028.8Q22%2032.8%2025.5%2028.8%22%20stroke=%22%230caa99%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22%20fill=%22none%22/%3E%20%3C/svg%3E">
+<title>NKJ (N'KaoJai)</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="39" height="40" viewBox="0 0 44 46" aria-hidden="true">
+      <g fill="#0bb6a2"><path d="M19.8 6h4.4v6h-4.4z"/><circle cx="22" cy="5" r="4.8"/><path d="M1.5 21Q1 10 12 10H32Q42.5 10 42.5 21V30Q42.5 40 32 40H18L11.7 45Q9 46.4 9 43.7V40Q1.5 39 1.5 30Z"/></g>
+      <path fill="white" d="M6 21Q6 14 13 14H31Q38 14 38 21V29Q38 36 31 36H17L13 39.6V36Q6 36 6 29Z"/>
+      <g fill="#0caa99"><circle cx="15" cy="23.5" r="3.25"/><circle cx="29" cy="23.5" r="3.25"/></g>
+      <path d="M18.5 28.8Q22 32.8 25.5 28.8" stroke="#0caa99" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    </svg>
+    <strong>NKJ (N'KaoJai)</strong>
+  </div>
+  <div class="buttons">
+    <input type="file" accept=".glb" id="file" hidden>
+    <button class="btn outline" id="open" title="Open a local .glb file" aria-label="Open GLB"><i data-icon="folder"></i><span>Open GLB</span></button>
+    <button class="btn primary" id="exportBtn" disabled><i data-icon="download"></i>Export</button>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="3D viewport">
+    <div id="viewport">
+      <div id="surface" class="checker"></div>
+      <div id="floating">
+        <div class="floatrow">
+          <label class="floatbtn selectbtn" id="cameraBtn"><i data-icon="camera"></i><span id="cameraName">Studio</span><i data-icon="down"></i>
+            <select aria-label="Camera angle" id="angle">
+              <option value="studio">Studio</option>
+              <option value="front">Front</option><option value="quarter">Three-quarter</option>
+              <option value="left">Left side</option><option value="right">Right side</option>
+              <option value="back">Back</option><option value="top">Top</option><option value="bottom">Bottom</option>
+              <option value="custom" hidden>Custom</option>
+            </select>
+          </label>
+          <div class="floatbtn zoom">
+            <button title="Zoom out" aria-label="Zoom out" id="minus"><i data-icon="minus"></i></button>
+            <button title="Reset zoom" aria-label="Reset zoom" id="zoomValue">100%</button>
+            <button title="Zoom in" aria-label="Zoom in" id="plus"><i data-icon="plus"></i></button>
+          </div>
+        </div>
+        <div class="floatrow">
+          <button class="floatbtn icon" id="spin" title="Turntable" aria-label="Turntable" aria-pressed="false"><i data-icon="turn"></i></button>
+          <button class="floatbtn icon" id="fit" title="Reset camera (R)" aria-label="Reset camera"><i data-icon="fit"></i></button>
+          <button class="floatbtn icon" id="expand" title="Focus mode (F)" aria-label="Focus mode" aria-pressed="false"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+      <div id="hint"><i data-icon="drag"></i>Drag to orbit<span>·</span><span id="zoomHint">Scroll to zoom</span></div>
+      <div id="loading" role="status"><div class="spinner"></div>Opening studio…</div>
+      <div id="drop" hidden>Drop a GLB to preview it</div>
+    </div>
+    <div id="transport">
+      <div class="playgroup">
+        <button class="icon" title="First frame" aria-label="First frame" id="start"><i data-icon="back"></i></button>
+        <button id="play" class="icon" title="Play (Space)" aria-label="Play"><i data-icon="play"></i></button>
+      </div>
+      <div id="track">
+        <div class="trackinfo"><strong id="clipName">Rest pose</strong><span class="times"><span id="now">0.00</span> / <span id="end">0.00</span> s</span></div>
+        <input type="range" id="scrub" min="0" max="1" value="0" step="any" aria-label="Playback position in seconds">
+      </div>
+      <div class="playgroup">
+        <button class="icon" id="loop" aria-label="Loop" aria-pressed="true" title="Loop"><i data-icon="repeat"></i></button>
+        <label class="selectbtn speed"><span id="speedName">1×</span> <i data-icon="down"></i><select aria-label="Playback speed" id="speed">
+          <option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option>
+          <option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <div id="formHeader">
+      <h1>Character form</h1>
+      <div id="forms">
+        <button class="form" data-form="Basic" aria-pressed="false" disabled><img id="basicImg" alt="">Basic<i data-icon="check"></i></button>
+        <button class="form" data-form="Full" aria-pressed="true" disabled><img id="fullImg" alt="">Full<i data-icon="check"></i></button>
+      </div>
+      <div id="customFile" hidden><i data-icon="cube"></i><span></span><button title="Close custom GLB" aria-label="Close custom GLB" id="closeFile" class="icon"><i data-icon="close"></i></button></div>
+    </div>
+    <nav aria-label="Character settings">
+      <button data-tab="motion" aria-pressed="true"><i data-icon="film"></i>Motion</button>
+      <button data-tab="face" aria-pressed="false" hidden><i data-icon="smile"></i>Face</button>
+      <button data-tab="signal" aria-pressed="false"><i data-icon="bulb"></i>Signal</button>
+      <button data-tab="look" aria-pressed="false"><i data-icon="sun"></i>Look</button>
+    </nav>
+    <div id="panel">
+      <section id="motion">
+        <div id="voice" hidden>
+          <div class="voiceLine">
+            <div class="voiceInfo">
+              <i data-icon="audio"></i>
+              <div><strong id="voiceName" aria-live="polite">Dialogue</strong><small id="voiceCaption">Speak or Explain</small></div>
+            </div>
+            <div class="voiceActions">
+              <input id="voiceFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.aac,.flac" hidden>
+              <button id="addVoice" class="link" title="Choose a recording from this device"><i data-icon="plus"></i><span>Add voice</span></button>
+              <button id="removeVoice" aria-label="Remove recording" title="Remove recording" class="icon" hidden><i data-icon="close"></i></button>
+            </div>
+          </div>
+          <div id="captions" hidden></div>
+          <div id="waveform" hidden aria-hidden="true"></div>
+        </div>
+        <div class="labelrow"><h2>Actions <span id="count"></span></h2><button id="rest" class="link"><i data-icon="reset"></i>Rest pose</button></div>
+        <div class="segments" id="filter" hidden>
+          <button data-group="all" aria-pressed="true">All</button>
+          <button data-group="talk" aria-pressed="false">Talk</button>
+          <button data-group="move" aria-pressed="false">Movement</button>
+          <button data-group="rare" aria-pressed="false">Emotion</button>
+        </div>
+        <div id="actions"></div>
+      </section>
+      <section id="face" hidden>
+        <div class="labelrow"><h2>Expression</h2><button id="resetFace" class="link"><i data-icon="reset"></i>Reset</button></div>
+        <div id="morphs"></div>
+        <p class="note" id="expressionNote"></p>
+      </section>
+      <section id="signal" hidden>
+        <div class="labelrow"><h2>Antenna light</h2><output id="signalValue">Off</output></div>
+        <div id="states"></div>
+        <div id="haloControls" hidden>
+          <div class="slideline"><label for="haloOpacity">Halo opacity</label><output id="haloValue">93%</output></div>
+          <input type="range" id="haloOpacity" min="0" max="100" step="1" value="93">
+        </div>
+        <div id="signalControls" hidden>
+          <div class="slideline"><label for="phase">Signal cycle</label><output id="signalClock"></output></div>
+          <input type="range" id="phase" min="0" max="4" value="0" step=".01" aria-label="Signal cycle in seconds">
+          <div id="lightCue">
+            <button id="peak" class="link"><i data-icon="sun"></i>Hold peak</button>
+            <button id="restart" class="link"><i data-icon="reset"></i>Replay</button>
+          </div>
+          <p class="note">Motion and light repeat together. Drag this slider to set the light on a paused pose.</p>
+        </div>
+      </section>
+      <section id="look" hidden>
+        <div class="labelrow"><h2>Material</h2><button class="link" id="resetLook"><i data-icon="reset"></i>Reset look</button></div>
+        <div class="segments" id="materials">
+          <button aria-pressed="true" data-material="original">Original</button>
+          <button aria-pressed="false" data-material="plush">Plush</button>
+          <button aria-pressed="false" data-material="vinyl">Vinyl</button>
+          <button aria-pressed="false" data-material="flat">Flat</button>
+        </div>
+        <div class="slideline"><label for="brightness">Light intensity</label><output id="intensity">100%</output></div>
+        <input id="brightness" type="range" min="20" max="175" value="100" step="1">
+        <div class="divider"></div>
+        <h2>Background</h2>
+        <div id="swatches">
+          <button data-bg="studio" aria-label="Studio" title="Studio" aria-pressed="true"></button>
+          <button data-bg="#FFFFFF" aria-label="White" title="White"></button>
+          <button data-bg="#DBF5EA" aria-label="Mint" title="Mint"></button>
+          <button data-bg="#FAE7D0" aria-label="Apricot" title="Apricot"></button>
+          <button data-bg="#242D3B" aria-label="Midnight" title="Midnight"></button>
+          <button class="checker" data-bg="clear" aria-label="Transparent" title="Transparent"></button>
+          <label title="Custom color" id="customSwatch"><i data-icon="plus"></i><input type="color" aria-label="Custom background color" id="color" value="#B2DCFF"></label>
+        </div>
+        <label class="toggle"><span>Ground shadow</span><input id="shadow" type="checkbox" checked></label>
+        <label class="toggle"><span>Orthographic camera</span><input id="ortho" type="checkbox"></label>
+      </section>
+    </div>
+  </aside>
+</main>
+<dialog id="output" aria-labelledby="exportTitle">
+  <div class="dialoghead"><h2 id="exportTitle">Export</h2><button class="icon" id="closeDialog" aria-label="Close"><i data-icon="close"></i></button></div>
+  <fieldset id="options">
+    <div class="segments" id="types">
+      <button data-type="png" aria-pressed="true">PNG</button>
+      <button data-type="video" aria-pressed="false">Video</button>
+      <button data-type="frames" aria-pressed="false">Frames</button>
+      <button data-type="glb" aria-pressed="false">GLB</button>
+    </div>
+    <label class="toggle" id="freezeLabel" hidden><span>Freeze current pose</span><input type="checkbox" id="freeze"></label>
+    <div id="renderSettings">
+      <div id="preview" class="checker"><img id="sample" alt="Export preview"></div>
+      <label class="field">Size<select id="resolution">
+        <option value="1024x1024">Square · 1024 × 1024</option>
+        <option value="1920x1080">Wide · 1920 × 1080</option>
+        <option value="1080x1920">Vertical · 1080 × 1920</option>
+        <option value="1280x720">Wide · 1280 × 720</option>
+        <option value="2048x2048">Square · 2048 × 2048</option>
+        <option value="4096x4096">Square · 4096 × 4096</option>
+        <option value="viewport">Viewport</option>
+      </select></label>
+      <div id="motionSettings" hidden>
+        <label class="field">Frame rate<select id="fps"><option>12</option><option selected>24</option><option>30</option><option>60</option></select></label>
+        <label class="toggle"><span>360° turntable</span><input type="checkbox" id="orbitExport"></label>
+        <label class="toggle" id="holdLabel" hidden><span>Hold current pose</span><input type="checkbox" id="holdExport"></label>
+      </div>
+      <label class="toggle" id="clearLabel"><span>Transparent background</span><input type="checkbox" id="transparent" checked></label>
+      <label class="toggle"><span>Include ground shadow</span><input type="checkbox" id="shadowExport"></label>
+    </div>
+    <p id="summary" class="note"></p>
+  </fieldset>
+  <div id="progress" hidden><span></span><progress max="1" value="0"></progress></div>
+  <div id="problem" class="note" role="alert"></div>
+  <button id="save" class="btn primary"><i data-icon="download"></i><span>Save PNG</span></button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Please enable JavaScript to open the 3D studio.</noscript>
+<script id="introAudio" type="application/json">/*INTRO*/</script>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>/*BUNDLE*/</script>
+<!--
+/*LICENSES*/
+-->
+</body>
+</html>
