@@ -1,0 +1,223 @@
+{
+  "source_full_parts_sha256": "be9f4ec3d39451695a130f55ed08394778d37c3fa54233c96988efdec1b2731b",
+  "3mf": "Strict lib3mf readback of five oriented solids, coordinates, indices, colors, fold and shared seat checks",
+  "assembly": {
+    "dimensions_xyz_mm": [
+      100.948,
+      40.447,
+      100.0
+    ],
+    "uniform_solid_center_of_mass_mm": [
+      -0.35,
+      -3.192,
+      45.787
+    ],
+    "foot_contact_mm2": 952.31,
+    "flat_support_patches": 2,
+    "support_margin_mm": 9.674,
+    "ideal_static_tipping_angle_deg": 11.93
+  },
+  "parts": {
+    "Shell": {
+      "triangles": 20662,
+      "one_watertight_volume": true,
+      "max_adjacent_normal_angle_deg": 119.674,
+      "extents_xyz_mm": [
+        61.246,
+        37.462,
+        77.878
+      ],
+      "solid_volume_cm3": 89.9718
+    },
+    "Leg.R": {
+      "triangles": 5552,
+      "one_watertight_volume": true,
+      "max_adjacent_normal_angle_deg": 111.647,
+      "extents_xyz_mm": [
+        26.974,
+        32.542,
+        35.35
+      ],
+      "solid_volume_cm3": 10.2944
+    },
+    "Leg.L": {
+      "triangles": 5378,
+      "one_watertight_volume": true,
+      "max_adjacent_normal_angle_deg": 105.895,
+      "extents_xyz_mm": [
+        24.6,
+        32.542,
+        36.94
+      ],
+      "solid_volume_cm3": 10.7192
+    },
+    "Arm.R": {
+      "triangles": 10500,
+      "one_watertight_volume": true,
+      "max_adjacent_normal_angle_deg": 124.897,
+      "extents_xyz_mm": [
+        31.477,
+        17.644,
+        29.881
+      ],
+      "solid_volume_cm3": 5.3201
+    },
+    "Arm.L": {
+      "triangles": 10490,
+      "one_watertight_volume": true,
+      "max_adjacent_normal_angle_deg": 124.69,
+      "extents_xyz_mm": [
+        28.55,
+        17.362,
+        33.172
+      ],
+      "solid_volume_cm3": 5.4011
+    },
+    "Gauge-peg": {
+      "triangles": 1788,
+      "one_watertight_volume": true,
+      "max_adjacent_normal_angle_deg": 90.0,
+      "extents_xyz_mm": [
+        17.2,
+        15.6,
+        13.55
+      ],
+      "solid_volume_cm3": 1.1793
+    },
+    "Gauge-pocket": {
+      "triangles": 1466,
+      "one_watertight_volume": true,
+      "max_adjacent_normal_angle_deg": 90.0,
+      "extents_xyz_mm": [
+        17.2,
+        15.6,
+        12.45
+      ],
+      "solid_volume_cm3": 2.2817
+    }
+  },
+  "joints": {
+    "Leg.R": {
+      "seat_center_xyz_mm": [
+        -11.45,
+        -0.33,
+        28.55
+      ],
+      "insertion_direction": [
+        0,
+        0,
+        1
+      ],
+      "d_recess_to_original_outer_skin_mm": 2.2282,
+      "matching_curved_triangles": 482,
+      "external_seat_gap_mm": 0.0,
+      "matching_flat_triangles": 169,
+      "flat_contact_radius_mm": 4.48,
+      "curved_contact_mm2": 76.768,
+      "annular_contact_mm2": 20.624,
+      "peg_min_radial_gap_48_rays_mm": 0.2499,
+      "collar_min_radial_gap_48_rays_mm": 0.2499,
+      "peg_tip_gap_mm": 0.55,
+      "max_abs_seating_error_24_rays_mm": 0.0,
+      "withdrawal_until_axially_clear_mm": 13.228,
+      "intervals_checked": 53,
+      "insertion_path_clear": true
+    },
+    "Leg.L": {
+      "seat_center_xyz_mm": [
+        13.95,
+        -1.2,
+        30.14
+      ],
+      "insertion_direction": [
+        0,
+        0,
+        1
+      ],
+      "d_recess_to_original_outer_skin_mm": 2.1015,
+      "matching_curved_triangles": 388,
+      "external_seat_gap_mm": 0.0,
+      "matching_flat_triangles": 169,
+      "flat_contact_radius_mm": 4.48,
+      "curved_contact_mm2": 76.165,
+      "annular_contact_mm2": 20.624,
+      "peg_min_radial_gap_48_rays_mm": 0.2499,
+      "collar_min_radial_gap_48_rays_mm": 0.2499,
+      "peg_tip_gap_mm": 0.55,
+      "max_abs_seating_error_24_rays_mm": 0.0,
+      "withdrawal_until_axially_clear_mm": 14.818,
+      "intervals_checked": 111,
+      "insertion_path_clear": true
+    },
+    "Arm.R": {
+      "seat_center_xyz_mm": [
+        -27.51,
+        -3.67,
+        47.86
+      ],
+      "insertion_direction": [
+        1,
+        0,
+        0
+      ],
+      "d_recess_to_original_outer_skin_mm": 2.4522,
+      "matching_curved_triangles": 432,
+      "external_seat_gap_mm": 0.0,
+      "matching_flat_triangles": 169,
+      "flat_contact_radius_mm": 4.48,
+      "curved_contact_mm2": 96.174,
+      "annular_contact_mm2": 20.624,
+      "peg_min_radial_gap_48_rays_mm": 0.2499,
+      "collar_min_radial_gap_48_rays_mm": 0.2499,
+      "peg_tip_gap_mm": 0.55,
+      "max_abs_seating_error_24_rays_mm": 0.0,
+      "withdrawal_until_axially_clear_mm": 10.306,
+      "intervals_checked": 43,
+      "insertion_path_clear": true
+    },
+    "Arm.L": {
+      "seat_center_xyz_mm": [
+        27.01,
+        -5.91,
+        47.96
+      ],
+      "insertion_direction": [
+        -1,
+        0,
+        0
+      ],
+      "d_recess_to_original_outer_skin_mm": 2.2949,
+      "matching_curved_triangles": 521,
+      "external_seat_gap_mm": 0.0,
+      "matching_flat_triangles": 169,
+      "flat_contact_radius_mm": 4.48,
+      "curved_contact_mm2": 111.957,
+      "annular_contact_mm2": 20.624,
+      "peg_min_radial_gap_48_rays_mm": 0.2499,
+      "collar_min_radial_gap_48_rays_mm": 0.2499,
+      "peg_tip_gap_mm": 0.55,
+      "max_abs_seating_error_24_rays_mm": 0.0,
+      "withdrawal_until_axially_clear_mm": 10.02,
+      "intervals_checked": 85,
+      "insertion_path_clear": true
+    }
+  },
+  "max_overlap_volume_mm3": 0.0,
+  "maximum_withdrawal_step_mm": 0.32,
+  "numerical_allowance_mm": 5e-05,
+  "right_leg_section_mm": {
+    "x": -14,
+    "z": 23.84,
+    "front_lip_y": [
+      -14.63,
+      -10.252
+    ],
+    "leg_y": [
+      -6.627,
+      6.416
+    ],
+    "rear_lip": false,
+    "rear_lowest_vertex_z_for_y_over_5": 25.96
+  },
+  "test_pair": "Clear insertion and flat shoulder seating"
+}

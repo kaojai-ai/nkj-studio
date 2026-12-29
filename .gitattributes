@@ -6,3 +6,6 @@ Studio/index.html linguist-generated=true
 *.usdc binary
 *.usdz binary
 *.3mf binary
+*.pdf binary
+*.mp4 binary
+*.webm binary
