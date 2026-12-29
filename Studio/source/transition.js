@@ -12,7 +12,7 @@ const v=()=>new Vector3();
 
 // Blender splits vertices along UV seams. Recover the original loft order so
 // that, for example, the left edge of the speech tail maps to the same edge.
-function grid(geometry){
+export function loftGrid(geometry){
   if(grids.has(geometry))return grids.get(geometry);
   const p=geometry.attributes.position;
   const index=new Map(),vertices=[],ids=[];
@@ -38,7 +38,7 @@ function columns(name,form){
 }
 
 function transfer(source,next){
-  const a=grid(source.base),b=grid(next.base);
+  const a=loftGrid(source.base),b=loftGrid(next.base);
   const n=a.vertices.length,m=b.vertices.length;
   const x=columns(next.name,source.form),y=columns(next.name,next.form);
   const from=source.surface.attributes;

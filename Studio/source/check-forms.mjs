@@ -5,7 +5,42 @@ import {Scene, Vector3, Box3} from "three";
 import {CAST,FORMS} from "./cast.js";
 import {actionKey} from "./expressions.js";
 import {StudioScene,loadModel,disposeModel} from "./scene.js";
-import {snapshot,morphForms} from "./transition.js";
+import {snapshot,morphForms,loftGrid} from "./transition.js";
+
+// Compare actual vertex coordinates. A GLB may duplicate UV seams differently,
+// so recover the same loft indices used by Studio's form transition.
+function checkHeads(mini,full,id){
+  const origin=model=>{
+    const rig=model.meshes[0].skeleton;
+    const i=rig.bones.findIndex(b=>b.name==="Shell");
+    return new Vector3().setFromMatrixPosition(rig.boneInverses[i].clone().invert());
+  };
+  const offset=origin(full).sub(origin(mini));
+  let max=0,points=0;
+  for(const mesh of full.meshes){
+    if(/^(Arm|Leg|Socket|Tie)/.test(mesh.name))continue;
+    const small=mini.meshes.find(m=>m.name===mesh.name);
+    assert(small,id+" Mini is missing "+mesh.name);
+    const a=small.geometry,b=mesh.geometry;
+    const ai=loftGrid(a).vertices,bi=loftGrid(b).vertices;
+    assert.equal(ai.length,bi.length,mesh.name+" topology");
+    assert.deepEqual(small.morphTargetDictionary,mesh.morphTargetDictionary);
+    const shapes=g=>[g.attributes.position,...(g.morphAttributes.position||[])];
+    const sa=shapes(a),sb=shapes(b);
+    for(const [key,attr] of sa.entries()){
+      const delta=key&&a.morphTargetsRelative?new Vector3():offset;
+      const v=new Vector3(),w=new Vector3();
+      for(let i=0;i<ai.length;i++){
+        v.fromBufferAttribute(attr,ai[i]).add(delta);
+        w.fromBufferAttribute(sb[key],bi[i]);
+        max=Math.max(max,v.distanceTo(w));
+        assert(max<1e-5,id+" Mini and Full differ at "+mesh.name+" / "+key+" / "+i+" by "+max);
+        points++;
+      }
+    }
+  }
+  console.log(id,"Mini and Full heads",points,"points including facial controls, peak error",max);
+}
 
 for(const [id,cast] of Object.entries(CAST)){
   const view=Object.create(StudioScene.prototype);
@@ -29,11 +64,13 @@ for(const [id,cast] of Object.entries(CAST)){
     for(const key of ["speak","introthai","taglinethai","helpthai",cast.start[i]])
       assert(m.clips.some(x=>actionKey(x)===key),id+" "+form+" is missing "+key);
   }
+  checkHeads(models[1],models[2],id);
   function pose(i){
     const model=models[i];
     view.setModel(model);
     view.select(model.clips.find(x=>actionKey(x)===cast.start[i]));
-    view.setPose(0);
+    assert(cast.cue[i]/24<view.duration);
+    view.setPose(cast.cue[i]/24);
   }
   pose(2);
   function change(i){
@@ -48,7 +85,7 @@ for(const [id,cast] of Object.entries(CAST)){
   for(const i of [1,0,2,0,1,2]){
     const motion=change(i);
     for(const t of [0,.25,.5,.75,1]){
-      view.setPose(t*.68);
+      view.setPose(cast.cue[i]/24+t*.68);
       motion.update(t);
       for(const p of motion.parts){
         const attribute=p.surface.attributes.position;

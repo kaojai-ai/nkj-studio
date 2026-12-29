@@ -4,6 +4,10 @@
 
 Click the colored **N'KaoJai** title to choose **N'KaoOk**, **N'KaoPan** or **N'KaoPro**. All four have three forms. Use the lower-left switch to [transform](Guide/Form-change.mp4) between **Basic**, **Mini** and **Full**.
 
+Mini keeps Full’s face, antenna and shell at the same scale. Its feet are closer together and its arms are shorter. In Mini, N’KaoJai waves, N’KaoOk bows, N’KaoPan celebrates and N’KaoPro points.
+
+![Three front views with the same face proportions](Guide/Forms.png)
+
 ![Studio character menu](Guide/Studio-Cast.png)
 
 The [Cast](Cast) folders contain each companion’s animated GLBs and editable Blender files. Open **Motion → Talk** to play any of the three Thai recordings or add a local voice at the bottom. Select **Signal** to mix short and long light pulses, adjust their speed or try Rainbow. The viewer also runs offline by opening [Studio/index.html](Studio/index.html) in a browser with WebGL 2.

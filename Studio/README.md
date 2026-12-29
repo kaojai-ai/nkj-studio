@@ -10,15 +10,15 @@ Click the **colored name** at the top left. You can also focus it, press Enter, 
 
 | Character | Look | Opening gestures for Basic, Mini and Full |
 | --- | --- | --- |
-| **N'KaoJai** | Teal, round eyes, single-stroke smile | Dance, Idle, Wave |
+| **N'KaoJai** | Teal, round eyes, single-stroke smile | Dance, Wave, Wave |
 | **N'KaoOk** | Rose gold, white daisy | Nod, Bow, Wai |
-| **N'KaoPan** | Orange, spinning propeller beanie, open smile | Celebrate, Dance, Dance |
-| **N'KaoPro** | Navy, black glasses, teal tie | Think, Present, Present |
+| **N'KaoPan** | Orange, spinning propeller beanie, open smile | Celebrate, Celebrate, Dance |
+| **N'KaoPro** | Navy, black glasses, teal tie | Think, Point, Present |
 
 ## Pose the character
 
-1. Pick a form at the lower left of the 3D view. **Basic** floats without limbs. **Mini** has compact arms and feet. **Full** has articulated mittens and broad toes. A short 3D transformation connects each pair. A device set to reduce motion switches immediately.
-2. In **Motion**, choose a clip, then pause it or drag the timeline to hold a pose. Set **Rest pose** for the unanimated model. The repeat button changes preview playback. If you choose an action, Studio keeps it across compatible forms and characters. Otherwise it starts the gesture listed above. Only Full has the reach for a wai.
+1. Pick a form at the lower left of the 3D view. **Basic** floats without limbs. **Mini** shares Full’s entire head, face and antenna with compact arms and feet. **Full** has articulated mittens and broad toes. A short 3D transformation connects each pair. A device set to reduce motion switches immediately.
+2. In **Motion**, choose a clip, then pause it or drag the timeline to hold a pose. Set **Rest pose** for the unanimated model. The repeat button changes preview playback. If you choose an action, Studio keeps it across compatible forms and characters. Otherwise it opens on a recognizable frame of the gesture listed above, including when playback is paused. Only Full has the reach for a wai.
 3. Everyday clips keep the round eyes and simple smile. **Motion → Emotion** plays **Sorry**, **Euphoria**, **Angry** or **Frightened** with full body movement. For a held face, choose one in **Face** and adjust **Intensity**. **Calm** or **Reset** restores the standard face. **Follow action** or a new action restores the animated expression.
 4. In **Look**, start with the original matte materials. Try **Plush**, **Vinyl** or **Flat**, change the lighting, choose a background or turn on the orthographic camera.
 5. Drag to orbit, use the wheel or pinch to zoom, and right-drag to pan. Pick a camera view in the upper left. **R** returns to the studio angle, **F** expands the viewport and **Space** toggles playback when no input has focus.
@@ -137,6 +137,6 @@ npm ci
 node build.cjs
 ```
 
-With Node.js 22 or newer, run `node check-signals.mjs` in the same folder to check pulse timing, hard on/off transitions, the Rainbow color cycle, tip isolation and loop boundaries for all twelve models. Run `node check-forms.mjs` for the character props, action counts, six transitions per character, interrupted changes and signal attachment.
+With Node.js 22 or newer, run `node check-signals.mjs` in the same folder to check pulse timing, hard on/off transitions, the Rainbow color cycle, tip isolation and loop boundaries for all twelve models. Run `node check-forms.mjs` for the Mini and Full head match, character props, action counts, six transitions per character, interrupted changes and signal attachment.
 
 Keep the bundled Outfit font and license in `../../Materials/Outfit.ttf` and `../../Materials/Outfit-OFL.txt`. The builder reads one GLB per form under `../../Basic`, `../../Mini` and `../../Full`, and three per companion under `../../Cast/{KaoOk,KaoPan,KaoPro}`. It embeds the four title portraits from `portraits/` and writes `../index.html`. Shared binary ranges are stored once and restored byte for byte when you select a model. The builder reads the four MP3s listed above from `../../Voice/` and their matching JSON sentence timings. Missing recordings leave their clips silent. To override the paths, use `node build.cjs Basic.glb Full.glb viewer.html Intro-TH.mp3 Intro-EN.mp3`. Keep Intro-TH2.mp3 and Intro-TH3.mp3 next to Intro-TH.mp3. All source models use +Y up and face +Z. The renderer normalizes display size only. Dependency licenses are embedded at the end of the HTML source.

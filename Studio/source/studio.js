@@ -97,7 +97,7 @@ function displayName(entry){
 function takeDuration(entry){
   return (!view.model.custom&&intros[introCode(entry)]?.duration)||entry.clip.duration;
 }
-function pickAction(entry,autoplay=true,keep=null){
+function pickAction(entry,autoplay=true,keep=null,at=0){
   openingPose=false;
   const sameVoice=keep?.voice&&(keep.voice===view.intros[introCode(entry)]||canTalk(entry)&&keep.voice===view.recording);
   if(!sameVoice)setPlaying(false);
@@ -107,7 +107,7 @@ function pickAction(entry,autoplay=true,keep=null){
     view.model.expression=keep.expression;
     view.signalOffset=keep.phase-keep.time*view.signalSpeed;
   }
-  view.setPose(keep?.time||0);
+  view.setPose(keep?.time??at);
   configureTimeline();renderVoicePanel();timeline();syncFace();
   const code=introCode(entry);
   if(!view.model.custom&&code&&!view.activeVoice&&intros[code]?.audio){
@@ -173,15 +173,18 @@ function renderActions(kept){
     note.style.gridColumn="1 / -1";$("actions").append(note);
   }
   $("filter").hidden=custom||!clips.some(canTalk);
-  const opening=CAST[character].start[FORMS.indexOf(view.model.label)];
+  const form=FORMS.indexOf(view.model.label);
+  const opening=CAST[character].start[form];
   const same=kept&&!kept.opening&&clips.find(c=>c.label===kept.label);
   const fallback=kept?.label==="Explain"&&view.recording&&clips.find(c=>actionKey(c)==="speak");
   const first=kept?.rest?null:same||fallback||(!custom&&clips.find(c=>actionKey(c)===opening))||ordered[0];
   const keepGroup=!$("filter").hidden&&first&&all(".action").some(b=>+b.dataset.id===first.id&&b.dataset.kind===group);
   filterActions(keepGroup?group:"all");
-  if(kept&&!(same||fallback||kept.rest))kept.time=0;
-  pickAction(first,kept?kept.playing:!reduceMotion,kept);
-  openingPose=!custom&&!same&&!fallback&&!kept?.rest;
+  const greeting=!custom&&!same&&!fallback&&!kept?.rest;
+  const at=greeting?CAST[character].cue[form]/24:0;
+  if(kept&&greeting)kept.time=at;
+  pickAction(first,kept?kept.playing:!reduceMotion,kept,at);
+  openingPose=greeting;
 }
 
 function renderVoicePanel(){
