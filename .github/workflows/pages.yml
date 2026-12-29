@@ -40,3 +40,15 @@ jobs:
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Verify public Studio
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --silent --show-error --location --max-time 45 \
+            --retry 3 --retry-delay 4 --retry-all-errors \
+            --proto '=https' --proto-redir '=https' \
+            --output "$RUNNER_TEMP/served.html" \
+            --write-out 'Public HTTP %{http_code}, %{size_download} bytes\n' \
+            "${PAGE_URL}?build=${GITHUB_SHA}"
+          cmp site/index.html "$RUNNER_TEMP/served.html"
+          sha256sum "$RUNNER_TEMP/served.html"
