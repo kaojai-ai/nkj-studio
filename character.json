@@ -603,17 +603,17 @@
     "Full": {
       "shellDepth": 59,
       "depthWithFace": 61,
-      "antennaBallDiameter": 31,
-      "shankWidth": 30,
-      "toeWidth": 39,
-      "toeToShankWidthRatio": 1.32
+      "antennaBallDiameter": 25,
+      "shankWidth": 28,
+      "toeWidth": 38,
+      "toeToShankWidthRatio": 1.36
     },
     "Mini": {
       "shellDepth": 59,
       "depthWithFace": 61,
       "shellHeightWithoutTail": 85,
       "whitePanelHeightWithoutTail": 64,
-      "antennaBallDiameter": 31,
+      "antennaBallDiameter": 25,
       "toeWidth": 26
     }
   },

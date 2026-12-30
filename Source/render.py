@@ -157,7 +157,7 @@ if job=='signals':
             s.frame_set(i+1)
             tip=rig.matrix_world @ rig.pose.bones['Tip'].head
             projected=world_to_camera_view(s,cam,tip)
-            data.append((projected.x,1-projected.y,signal['Glow'],(.31 if full or mini else .25)/size))
+            data.append((projected.x,1-projected.y,signal['Glow'],.25/size))
             index=scene*frames+i
             sample=os.getenv('SAMPLE_ONLY')
             if sample and i not in [9,48]:continue

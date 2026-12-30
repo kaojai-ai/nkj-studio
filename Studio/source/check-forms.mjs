@@ -7,6 +7,83 @@ import {actionKey} from "./expressions.js";
 import {StudioScene,loadModel,disposeModel} from "./scene.js";
 import {snapshot,morphForms,loftGrid} from "./transition.js";
 
+// Bind pose in Studio coordinates, with Y up and the toes pointing along +Z.
+function checkProfile(model,id){
+  const near=(a,b)=>Math.abs(a-b)<1e-5;
+  function points(pattern){
+    const mesh=model.meshes.find(m=>pattern.test(m.name));
+    assert(mesh,id+" missing "+pattern);
+    const p=mesh.geometry.attributes.position;
+    return Array.from({length:p.count},(_,i)=>new Vector3().fromBufferAttribute(p,i));
+  }
+  for(const side of [/^LegL$/,/^LegR$/]){
+    const leg=points(side);
+    for(const p of leg)p.z+=.06; // Measure relative to the inset leg axis.
+    const box=new Box3().setFromPoints(leg);
+    assert(near(box.min.y,0)&&near(box.min.z,-.32)&&near(box.max.z,.64),id+" foot bounds");
+    const rings=new Map();
+    for(const point of leg){
+      const y=point.y.toFixed(5);
+      if(!rings.has(y))rings.set(y,new Box3());
+      rings.get(y).expandByPoint(point);
+    }
+    const levels=[...rings.keys()].map(Number).sort((a,b)=>a-b);
+    const ring=y=>rings.get(y.toFixed(5));
+    const width=y=>ring(y).max.x-ring(y).min.x;
+    assert(near(width(.06),.76),id+" foot width");
+    for(const y of [.45,.556,.96]){
+      assert(near(width(y),.56)&&near(ring(y).min.z,-.29)&&near(ring(y).max.z,.29),
+        id+" straight shank at "+y);
+    }
+    // A single smooth heel from the sole radius to the ankle, with no lip.
+    for(const y of levels.filter(y=>y>=.06&&y<=.45)){
+      const t=(y-.06)/(.45-.06);
+      const ease=t*t*(3-2*t);
+      assert(near(ring(y).min.z,-.32+.03*ease),id+" heel at "+y);
+      assert(near(width(y),.76-.20*ease),id+" ankle width at "+y);
+    }
+    for(const p of leg){
+      const bounds=ring(p.y);
+      if(near(p.x,bounds.min.x)||near(p.x,bounds.max.x))
+        assert(near(p.z,0),id+" widest point drifted away from the ankle axis");
+    }
+    const sole=new Box3().setFromPoints(leg.filter(p=>near(p.y,0)));
+    assert(sole.max.z-sole.min.z>.75,id+" flat sole");
+    assert(leg.some(p=>near(p.z,.352)&&near(p.y,.39)),id+" instep crest");
+  }
+  if(id==="KaoPan")return; // Propeller cap
+  const stem=points(/^Antenna.*Stem$/);
+  for(const [y,r] of [[2.58,.16],[2.74,.12]]){
+    const ring=stem.filter(p=>near(p.y,y));
+    assert(ring.length&&ring.every(p=>near(Math.hypot(p.x,p.z),r)),id+" taper at "+y);
+  }
+  const tip=new Box3().setFromPoints(points(/^Antenna.*Tip$/));
+  assert(near(tip.max.x-tip.min.x,.5),id+" antenna ball");
+}
+
+// The Studio silhouette keeps its original height and tip position.
+function checkTail(model,id,form){
+  const center=form==="Full"?1.73:1.307;
+  for(const [name,rows,tip] of [["Shell",[12,13],90.81],["Face",[12],86.12]]){
+    const mesh=model.meshes.find(m=>m.name.replace(/_\d+$/,"")===name);
+    const p=mesh.geometry.attributes.position;
+    const vertices=loftGrid(mesh.geometry).vertices;
+    for(const row of rows){
+      const ids=vertices.slice(row*126,(row+1)*126);
+      const check=(value,target)=>assert(Math.abs(value-target)<.01,
+        [id,form,name,row,value,"expected",target].join(" "));
+      if(row===12)check(42.5+50*(center-Math.min(...ids.map(i=>p.getY(i)))),tip);
+      for(const [from,to,angle] of [[16,21,90],[36,28,135]]){
+        const step=Math.sign(to-from);
+        for(let i=from;i!==to;i+=step){
+          const a=ids[i],b=ids[i+step];
+          check(Math.atan2(p.getY(a)-p.getY(b),p.getX(b)-p.getX(a))*180/Math.PI,angle);
+        }
+      }
+    }
+  }
+}
+
 // Compare actual vertex coordinates. A GLB may duplicate UV seams differently,
 // so recover the same loft indices used by Studio's form transition.
 function checkHeads(mini,full,id){
@@ -56,6 +133,8 @@ for(const [id,cast] of Object.entries(CAST)){
     const b=readFileSync(new URL("../../"+directory+"/"+form+".glb",import.meta.url));
     const m=await loadModel(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),form);
     models.push(m);
+    if(form!=="Basic")checkTail(m,id,form);
+    if(form==="Full")checkProfile(m,id);
     assert.equal(m.clips.length,[19,28,29][i]);
     assert(m.signal&&m.speech);
     assert.equal(m.meshes.some(o=>o.name==="Tongue"),id==="KaoPan");

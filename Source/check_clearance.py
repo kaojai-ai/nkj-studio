@@ -1,4 +1,4 @@
-"""Run in the shipped Full master. Check the front speech tail and right leg at 24 fps."""
+"""Run in the shipped Mini or Full master. Check the front speech tail and right leg at 24 fps."""
 from mathutils.bvhtree import BVHTree
 import bpy
 
@@ -7,10 +7,11 @@ rig = next(obj for obj in scene.objects if obj.type == 'ARMATURE')
 shell, leg = scene.objects['Shell'], scene.objects['Leg.R']
 # This lower corner is on the viewer's left. The front point clears the leg.
 # The leg intentionally overlaps its socket farther back inside the body.
+base = rig.data.bones["Shell"].head_local.z - .85
 indices = {v.index for v in shell.data.vertices
-           if v.co.z < .877 and v.co.x < -.19 and v.co.y < -.212}
+           if v.co.z < base-.003 and v.co.x < -.19 and v.co.y < -.212}
 assert indices, 'Front point is missing'
-assert not any(v.co.z < .857 and v.co.y > .2 for v in shell.data.vertices), 'Unexpected rear protrusion'
+assert not any(v.co.z < base-.023 and v.co.y > .2 for v in shell.data.vertices), 'Unexpected rear protrusion'
 faces = [list(p.vertices) for p in shell.data.polygons if indices.intersection(p.vertices)]
 leg_faces = [list(p.vertices) for p in leg.data.polygons]
 checked = 0

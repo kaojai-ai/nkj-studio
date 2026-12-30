@@ -8,7 +8,7 @@ from beacon import light_level
 from pxr import Usd, UsdGeom, UsdSkel, UsdShade, UsdUtils, Sdf, Gf, Vt
 base=Path(__file__).resolve().parents[1]
 # Opening action and nominal unscaled height for the 30 cm AR preview.
-DEFAULTS={'Basic':('Dance',2.388),'Mini':('Wave',2.913),'Full':('Wave',3.336)}
+DEFAULTS={'Basic':('Dance',2.388),'Mini':('Wave',2.817),'Full':('Wave',3.24)}
 def token(s):
     return re.sub(r'[^a-zA-Z_0-9]+','_',s)
 def make(form,ar=False):
