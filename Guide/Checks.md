@@ -11,15 +11,15 @@
 | Animation samples including closing keys | 1,517 | 2,030 | 2,103 |
 | Standard GLB triangles | 20,856 | 35,092 | 50,260 |
 | Lite GLB triangles | 10,716 | 17,904 | 23,138 |
-| 100 mm print triangles | 22,248 | 21,776 | 34,874 |
-| Static balance margin at uniform density | 22.95 mm | 8.78 mm | 12.89 mm |
+| 100 mm print triangles | 22,248 | 21,740 | 34,852 |
+| Static balance margin at uniform density | 22.95 mm | 8.78 mm | 12.90 mm |
 
 The [asset index](../character.json) includes each companion’s triangle counts, accessories, opening action and first Studio frame. The propeller adds one bone on N'KaoPan. N’KaoPan retains 19 face controls. The smile and tongue share the three speech controls.
 
 ## Shape and motion
 
 - **Head match.** Mini and Full use the same shell, panel, eyes, mouth, antenna and head accessories for each character. The entire head sits 0.423 scene units lower on Mini. After alignment, 91,318 surface and facial control points across the four pairs agree within 0.000003 scene units. The test compares the shared surfaces after removing duplicate UV seams. N’KaoPro’s shorter tie accommodates the smaller clearance under the shell. Compare the [aligned front views](Forms.png).
-- **Contact.** N’KaoJai and N’KaoPan Mini passed limb, ground and speech tail checks across all 2,030 animation samples each. The rose-gold and navy costumes were sampled through the movement set, with checks for the daisy, glasses, tie and face controls. The integrated thumbs and the front point on Full have separate clearance checks.
+- **Contact.** N’KaoJai and N’KaoPan Mini passed limb, ground and speech tail checks across all 2,030 animation samples each. The rose-gold and navy costumes were sampled through the movement set, with checks for the daisy, glasses, tie and face controls. The integrated thumbs and the front point on Full have separate clearance checks. Behind the speech tail, the two lower corners of the shell sit at the same height on both standing forms.
 - **Signals.** The native antenna checks sample mounting position, ball shape, length and angle. The post stays upright in Bounce. Think and LookAround permit up to 0.55° and 0.65° of independent movement. The seven native signal cycles were checked against the lighting curves.
 - **Exchange.** Blender 4.3.2 reopened the native scenes and imported the FBX and both GLB variants. Checks cover action lengths, loop closure, face weights, rig hierarchy and UVs. The standard GLBs retain UVs for texture work. Lite omits them. The standard and Lite GLBs passed Khronos validation. OpenUSD compliance and the ARKit compatibility checks passed for the three USDC and USDZ pairs.
 

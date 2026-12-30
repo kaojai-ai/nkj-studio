@@ -68,6 +68,14 @@ function checkTail(model,id,form){
     const mesh=model.meshes.find(m=>m.name.replace(/_\d+$/,"")===name);
     const p=mesh.geometry.attributes.position;
     const vertices=loftGrid(mesh.geometry).vertices;
+    if(name==="Shell"){
+      // The two lower corner tangencies must be level behind the front tail.
+      for(const row of [16,17]){
+        const left=vertices[row*126+12],right=vertices[row*126+50];
+        assert(Math.abs(p.getY(left)-p.getY(right))<1e-5,
+          [id,form,"uneven shell underside behind tail",row].join(" "));
+      }
+    }
     for(const row of rows){
       const ids=vertices.slice(row*126,(row+1)*126);
       const check=(value,target)=>assert(Math.abs(value-target)<.01,

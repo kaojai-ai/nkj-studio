@@ -126,11 +126,11 @@ def contour(name,p):
             y*=thick-.106*d
             if name!='Shell':y-=.039
         else:y*=.676-.113*d
-        # The speech tail folds back into a recessed lip well ahead of the leg.
-        if LIMBED and name=='Shell':
-            u=smooth((-h-.58)/.24)*smooth((-x-.12)/.27)*smooth((x+1)/.25)
-            h+=.074*u*math.exp(-((y+.252)/.081)**2)
         if name=='Shell':
+            # Round the back of the tip only below the nominal shell floor.
+            # Both sides of the body keep the same underside profile.
+            if LIMBED and h<-.85:
+                h+=.004*smooth((-h-.85)/.12)*smooth((y+.445)/.055)
             x*=1-.031*h*h-.051*y*y
             z=Z+h*(1-.036*x*x-.044*y*y)
     return x,y,z
