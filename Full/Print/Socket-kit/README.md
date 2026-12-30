@@ -42,7 +42,7 @@ The shoulder bevel leaves a flat bearing surface with a 4.48 mm outer radius ins
 
 The shell retains the relief on the face, eyes and smile. Use matte teal #11BAA6 and white.
 
-The assembled envelope is approximately **100.95 × 40.45 × 100 mm**, including a 0.10 mm trim across both soles. The shell is solid and encloses about 90 cm³. Hollowing it changes balance and requires a separate plan for wall thickness, socket backing, cleaning and drainage. Scaling every part also scales the clearances.
+The assembled envelope is approximately **103.92 × 38.57 × 100 mm**, including a 0.10 mm trim across both soles. The shell is solid and encloses about 96.5 cm³. Hollowing it changes balance and requires a separate plan for wall thickness, socket backing, cleaning and drainage. Scaling every part also scales the clearances.
 
 The digital checks cover mesh closure, seated contact, straight insertion, a single front speech tail and a uniform-density balance estimate. No physical print, retention, drop or child-safety test has been performed. Treat the finished piece as a display collectible.
 

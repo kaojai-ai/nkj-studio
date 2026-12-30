@@ -35,8 +35,9 @@ def draw(form):
     if form in ('Full','Mini'):
         # Same nominal shell and antenna, different standoffs under the head.
         z=1.307 if form=='Mini' else 1.73
-        k,y0,tall,deep=(404/(z+1.606) if form=='Mini' else 121),584,85,59
-        levels=[0,z-.85,z,z+.85,z+1.606]
+        top=parts['Antenna-Tip'].bounding_box()[5]
+        k,y0,tall,deep=(404/top if form=='Mini' else 121),584,85,59
+        levels=[0,z-.85,z,z+.85,top]
         if form=='Full':centers=[285,598,920,1318]
     else:
         k,y0,tall,deep=161,612,85,43
@@ -62,11 +63,6 @@ def draw(form):
             tag='L' if idx==1 else 'R'
             other='R' if tag=='L' else 'L'
             order=['Leg.'+other,'Arm.'+other,'Leg.'+tag,'Antenna-Stem','Antenna-Tip','Shell','Face','Eye.'+tag,'Smile','Arm.'+tag]
-        if form!='Basic':
-            sides=['L','R'] if idx in (0,2) else [tag]
-            for side in sides:
-                order.insert(order.index('Leg.'+side),'Socket.Leg.'+side)
-                order.insert(order.index('Arm.'+side),'Socket.Arm.'+side)
         for part in order:
             if part not in parts:continue
             piece=parts[part]
@@ -86,7 +82,7 @@ def draw(form):
             for loop in loops:
                 if len(loop)<3:continue
                 paths.append('M'+'L'.join(f'{x*k:.2f} {-z*k:.2f}' for x,z in loop)+'Z')
-            color='#ffffff' if part=='Face' else '#0AA7A3' if part.startswith('Socket.') else '#11BAA6'
+            color='#ffffff' if part=='Face' else '#11BAA6'
             stroke='none' if part.startswith(('Eye','Smile')) else '#a1c3be' if part=='Face' else '#078b82'
             start+=f'<path id="v{idx}_{part}" fill="{color}" stroke="{stroke}" stroke-width="1.2" d="{" ".join(paths)}"/>\n'
         start+='</g>'

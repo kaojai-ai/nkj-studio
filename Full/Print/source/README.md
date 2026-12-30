@@ -24,6 +24,8 @@ blender -b -t 1 --factory-startup --python-exit-code 1 -P check_intersections.py
 
 ## Replace the inputs
 
+Start with an empty parts directory when changing input archives. The Full and Mini print sets each contain eleven pieces. Omit the four animated joint covers (`Socket.*`), which would leave ridges on the solid figure.
+
 Replace components under `parts/Basic`, `parts/Mini` or `parts/Full`. Use one closed STL per piece with common coordinates, upright on +Z and generally facing −Y. Preserve the common origin. Adjacent pieces must overlap in volume. The white inset uses “Face” or “White” in its filename. Eye, smile, mouth, teal and shell names take precedence as teal.
 
 The script scales each form to 100 mm, fuses the pieces, assigns two surface colors and validates the exported files. Each sole must form one continuous flat contact area. See the JSON reports for dimensions and static balance estimates. The colors are surface instructions, so a slicer may still require material assignment.

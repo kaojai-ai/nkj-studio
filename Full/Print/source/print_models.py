@@ -68,6 +68,10 @@ def plinth():
 def build(parts, form, sole_trim):
     paths = sorted((parts / form).glob("*.stl"))
     require(paths, f"No component STLs in {parts / form}")
+    # Extracting a new archive over a previous build can leave the four
+    # moving joint covers behind. Fusing them creates ridges at the joints.
+    covers = [path.name for path in paths if path.stem.startswith(("Socket.Leg.", "Socket.Arm."))]
+    require(not covers, f"Found animation covers in {form}: {covers}. Extract into an empty folder.")
     items = {path.stem: solid(path) for path in paths}
     low = min(sh.bounding_box()[2] for sh in items.values())
     high = max(sh.bounding_box()[5] for sh in items.values())

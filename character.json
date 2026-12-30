@@ -318,11 +318,11 @@
         ]
       },
       "nativeMeshes": 16,
-      "webTriangles": 35380,
-      "liteTriangles": 18288,
+      "webTriangles": 35092,
+      "liteTriangles": 17904,
       "printDimensionsMM": [
-        88.794,
-        43.059,
+        91.81,
+        44.521,
         100.0
       ]
     },
@@ -541,11 +541,11 @@
         ]
       },
       "nativeMeshes": 16,
-      "webTriangles": 54388,
-      "liteTriangles": 24260,
+      "webTriangles": 50260,
+      "liteTriangles": 23138,
       "printDimensionsMM": [
-        100.948,
-        40.447,
+        103.924,
+        38.567,
         100.0
       ]
     }
@@ -881,7 +881,7 @@
         "Mini": {
           "studioOpeningAction": "Wave",
           "studioCueFrameZeroBased": 4,
-          "webTriangles": 35380,
+          "webTriangles": 35092,
           "bones": 18,
           "meshes": 16,
           "actionIndex": "Mini/actions.json",
@@ -894,7 +894,7 @@
         "Full": {
           "studioOpeningAction": "Wave",
           "studioCueFrameZeroBased": 0,
-          "webTriangles": 54388,
+          "webTriangles": 50260,
           "bones": 20,
           "meshes": 16,
           "actionIndex": "Full/actions.json",
@@ -937,7 +937,7 @@
         "Mini": {
           "studioOpeningAction": "Bow",
           "studioCueFrameZeroBased": 19,
-          "webTriangles": 37972,
+          "webTriangles": 37684,
           "bones": 18,
           "meshes": 18,
           "actionIndex": "Mini/actions.json",
@@ -950,7 +950,7 @@
         "Full": {
           "studioOpeningAction": "Wai",
           "studioCueFrameZeroBased": 21,
-          "webTriangles": 56980,
+          "webTriangles": 52852,
           "bones": 20,
           "meshes": 18,
           "actionIndex": "Full/actions.json",
@@ -1007,7 +1007,7 @@
         "Full": {
           "studioOpeningAction": "Dance",
           "studioCueFrameZeroBased": 12,
-          "webTriangles": 61776,
+          "webTriangles": 57936,
           "bones": 21,
           "meshes": 23,
           "actionIndex": "Full/actions.json",
@@ -1053,7 +1053,7 @@
         "Mini": {
           "studioOpeningAction": "Point",
           "studioCueFrameZeroBased": 22,
-          "webTriangles": 40012,
+          "webTriangles": 39724,
           "bones": 18,
           "meshes": 18,
           "actionIndex": "Mini/actions.json",
@@ -1066,7 +1066,7 @@
         "Full": {
           "studioOpeningAction": "Present",
           "studioCueFrameZeroBased": 28,
-          "webTriangles": 59020,
+          "webTriangles": 54892,
           "bones": 20,
           "meshes": 18,
           "actionIndex": "Full/actions.json",

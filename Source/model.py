@@ -126,49 +126,44 @@ def contour(name,p):
             y*=thick-.106*d
             if name!='Shell':y-=.039
         else:y*=.676-.113*d
-        # The speech tail folds back into a recessed lip well ahead of the leg.
-        if LIMBED and name=='Shell':
-            u=smooth((-h-.58)/.24)*smooth((-x-.12)/.27)*smooth((x+1)/.25)
-            h+=.074*u*math.exp(-((y+.252)/.081)**2)
         if name=='Shell':
+            # Round the back of the tip only below the nominal shell floor.
+            # Both sides of the body keep the same underside profile.
+            if LIMBED and h<-.85:
+                h+=.004*smooth((-h-.85)/.12)*smooth((y+.445)/.055)
             x*=1-.031*h*h-.051*y*y
             z=Z+h*(1-.036*x*x-.044*y*y)
     return x,y,z
-def align_tail(vertices, shell):
-    # Correct the two straight spans after the shell has been rounded.
-    # Keep the Studio tip and the two body joins fixed. Only X changes.
-    # The front contours share the same 126 samples in profile().
-    # A 135° edge rises one unit per horizontal unit.
-    for row in range(17 if shell else 22):
-        start = row*126
-        weight = (smooth((row-2)/4)*smooth((16-row)/3) if shell
-                  else smooth((row-6)/5)*smooth((21-row)/7))
-        if not weight:continue
-        def place(i,target):
-            x,y,z=vertices[start+i]
-            vertices[start+i]=(mix(x,target,weight),y,z)
-        # Left edge is vertical. Round into it without a hook at the root.
-        root=vertices[start+12][0]
-        left=vertices[start+21][0]
-        for i in range(13,16):
-            place(i,mix(left,root,((16-i)/4)**2))
-        for i in range(16,21):
-            place(i,left)
-        # Rotate the diagonal about its existing contact with the tip.
-        x,_,z=vertices[start+28]
-        for i in range(29,37):
-            u,_,v=vertices[start+i]
-            target=x+v-z
-            place(i,target)
-        # Ease the horizontal correction back to zero at the body join.
-        delta=target-u
-        for i in range(37,40):
-            place(i,vertices[start+i][0]+delta*smooth((40-i)/4))
+def align_tail(contour,weight=1):
+    # Join the left edge vertically and the diagonal at 135 degrees.
+    # Keep the rounded tip (21..28) and both body joins fixed.
+    def place(i,target):
+        x,*rest=contour[i]
+        contour[i]=(mix(x,target,weight),*rest)
+    root=contour[12][0]
+    left=contour[21][0]
+    for i in range(13,16):
+        place(i,mix(left,root,((16-i)/4)**2))
+    for i in range(16,21):
+        place(i,left)
+    x,z=contour[28][0],contour[28][-1]
+    for i in range(29,37):
+        u,v=contour[i][0],contour[i][-1]
+        target=x+v-z
+        place(i,target)
+    delta=target-u
+    for i in range(37,40):
+        place(i,contour[i][0]+delta*smooth((40-i)/4))
 
 def mesh(name,verts,faces,mat=fabric,weight='Shell'):
     verts=[contour(name,p) for p in verts]
-    if LIMBED and name in ("Shell","Face"):
-        align_tail(verts,name=="Shell")
+    if LIMBED and name=="Shell":
+        # Correct the front lip after rounding the shell.
+        for row in range(3,16):
+            start = row*126
+            outline = verts[start:start+126]
+            align_tail(outline,smooth((row-2)/4)*smooth((16-row)/3))
+            verts[start:start+126]=outline
     me=bpy.data.meshes.new(name)
     me.from_pydata(verts,[],faces)
     me.update()
@@ -256,15 +251,30 @@ def body():
     back=profile(1,.85,.446,'back')
     # White panel, front gently crowned, almost flush with plush surround
     rows=[]
-    for k in [.06,.22,.39,.55,.69,.8,.88,.934,.962,.978,.989,1,1.003,1.001]:
-        t=smooth((k-.961)/.055)
-        rows.append(outline(blend(scale(back,k*.755),scale(p,k),smooth(k/.91)), -.665+.023*t,.042))
+    panel_edge=p
     if LIMBED:
-        rows += [outline(scale(p,1),-.619,.042),outline(scale(p,.989),-.593,.041),outline(scale(p,.974),-.561,.04)]
+        # Set the outline before crowning the panel. Moving X afterwards
+        # would put a crease through the highlight above the speech tail.
+        panel_edge=p.copy()
+        align_tail(panel_edge)
+    def panel(k,y):
+        rows.append(outline(blend(scale(back,k*.755),scale(panel_edge,k),smooth(k/.91)),y,.042))
+    if LIMBED:
+        # A quarter ellipse rolls the front panel into the side wall.
+        # Advance in depth even as the outline contracts behind the rim.
+        for k in (.06,.22,.39,.55,.69,.8,.88,.934):
+            panel(k,-.665)
+        for i in range(5):
+            a=i*pi/8
+            panel(.962+.041*sin(a),-.665+.032*(1-cos(a)))
+        panel(1.002,-.626)
+        rows += [outline(scale(panel_edge,k),y,b) for k,y,b in ((1,-.619,.042),(.989,-.593,.041),(.974,-.561,.04))]
     else:
+        for k in [.06,.22,.39,.55,.69,.8,.88,.934,.962,.978,.989,1,1.003,1.001]:
+            panel(k,-.665+.023*smooth((k-.961)/.055))
         rows += [outline(scale(p,.993),-.617,.042),outline(scale(p,.975),-.57,.04)]
     for k in (.92,.74,.52,.25,.06):
-        rows.append(outline(blend(scale(back,k*.75),scale(p,k),smooth(k)), -.549,.04))
+        rows.append(outline(blend(scale(back,k*.75),scale(panel_edge,k),smooth(k)), -.549,.04))
     loft('Face',rows,snow)
     rows=[]
     for k in [.06,.28,.5,.72,.875,.97]:
@@ -429,23 +439,26 @@ def limbs(s,side):
         f*=1-smooth((LEG_Y-p[1]-.285)/.18)*(1-smooth((p[2]-.47)/.19))
         return {'Foot'+suffix:(1-f)**2,'Shin'+suffix:2*f*(1-f),'Thigh'+suffix:f*f}
     loft('Leg'+suffix,rows,fabric,legweights)
-    rows=[]
-    # Rounded collar follows the same cross section as the leg.
-    for i in range(8):
-        a = pi*i/7
-        z = Z-.79-.045*cos(a)
-        rim = .012*sin(a)
-        rows.append([(s*(leg_center(z)+(LEG_W/2+rim)*c), LEG_Y+(LEG_D/2+rim)*d,
-                      z+.05*max(0,c)**2+.036*d*d) for c,d in polar(48)])
-    loft('Socket.Leg'+suffix,rows,seam,'Shell')
-    rows=[]
-    for dx,r in [(-.121,.19),(-.071,.219),(-.025,.231),(.004,.239),(.02,.237),(.034,.229),(.046,.21),(.053,.185)]:
-        rows.append([(s*(.956+dx-.181*max(-c,0)**2-.048*max(-d,0)**2),-.226+r*c,Z-.155+.99*r*d) for c,d in polar(48)])
-    loft('Socket.Arm'+suffix,rows,seam,'Shell')
+    # Moving joint covers leave ridges on a solid print. The physical kit
+    # cuts real sockets from the fused shell after the Wave pose is set.
+    if not TOY:
+        rows=[]
+        # Rounded collar follows the same cross section as the leg.
+        for i in range(8):
+            a = pi*i/7
+            z = Z-.79-.045*cos(a)
+            rim = .012*sin(a)
+            rows.append([(s*(leg_center(z)+(LEG_W/2+rim)*c), LEG_Y+(LEG_D/2+rim)*d,
+                          z+.05*max(0,c)**2+.036*d*d) for c,d in polar(48)])
+        loft('Socket.Leg'+suffix,rows,seam,'Shell')
+        rows=[]
+        for dx,r in [(-.121,.19),(-.071,.219),(-.025,.231),(.004,.239),(.02,.237),(.034,.229),(.046,.21),(.053,.185)]:
+            rows.append([(s*(.956+dx-.181*max(-c,0)**2-.048*max(-d,0)**2),-.226+r*c,Z-.155+.99*r*d) for c,d in polar(48)])
+        loft('Socket.Arm'+suffix,rows,seam,'Shell')
     # The arm and mitten share a single bent surface. The only lobe is
     # the thumb, formed directly in the palm with continuous skin weights.
     steps=80
-    tx,tz,rad,blend_width,crease=.294,.052,.103,.119,.013
+    tx,tz,rad,blend_width,crease=.294,.052,.103,.119,.065
     palm_radius=.266
     grid=[]
     for t in (-1.47,-1.24,-.98,-.72,-.48,-.25):
