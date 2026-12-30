@@ -19,6 +19,13 @@ function checkProfile(model,id){
   for(const side of [/^LegL$/,/^LegR$/]){
     const leg=points(side),box=new Box3().setFromPoints(leg);
     assert(near(box.min.y,0)&&near(box.min.z,-.32)&&near(box.max.z,.64),id+" foot bounds");
+    const shank=leg.filter(p=>p.y>.43&&p.y<1);
+    assert(shank.length&&shank.every(p=>p.z>=-.17601&&p.z<=.22401),id+" shank depth");
+    for(const y of [.435,.556,.96]){
+      const ring=new Box3().setFromPoints(shank.filter(p=>near(p.y,y)));
+      assert(near(ring.max.x-ring.min.x,.56)&&near(ring.min.z,-.176)&&near(ring.max.z,.224),
+        id+" straight shank at "+y);
+    }
     const sole=new Box3().setFromPoints(leg.filter(p=>near(p.y,0)));
     assert(sole.max.z-sole.min.z>.75,id+" flat sole");
     assert(leg.some(p=>near(p.z,.352)&&near(p.y,.39)),id+" instep crest");
