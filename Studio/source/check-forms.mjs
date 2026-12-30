@@ -7,6 +7,32 @@ import {actionKey} from "./expressions.js";
 import {StudioScene,loadModel,disposeModel} from "./scene.js";
 import {snapshot,morphForms,loftGrid} from "./transition.js";
 
+// Bind pose in Studio coordinates, with Y up and the toes pointing along +Z.
+function checkProfile(model,id){
+  const near=(a,b)=>Math.abs(a-b)<1e-5;
+  function points(pattern){
+    const mesh=model.meshes.find(m=>pattern.test(m.name));
+    assert(mesh,id+" missing "+pattern);
+    const p=mesh.geometry.attributes.position;
+    return Array.from({length:p.count},(_,i)=>new Vector3().fromBufferAttribute(p,i));
+  }
+  for(const side of [/^LegL$/,/^LegR$/]){
+    const leg=points(side),box=new Box3().setFromPoints(leg);
+    assert(near(box.min.y,0)&&near(box.min.z,-.32)&&near(box.max.z,.64),id+" foot bounds");
+    const sole=new Box3().setFromPoints(leg.filter(p=>near(p.y,0)));
+    assert(sole.max.z-sole.min.z>.75,id+" flat sole");
+    assert(leg.some(p=>near(p.z,.352)&&near(p.y,.39)),id+" instep crest");
+  }
+  if(id==="KaoPan")return; // Propeller cap
+  const stem=points(/^Antenna.*Stem$/);
+  for(const [y,r] of [[2.58,.16],[2.74,.12]]){
+    const ring=stem.filter(p=>near(p.y,y));
+    assert(ring.length&&ring.every(p=>near(Math.hypot(p.x,p.z),r)),id+" taper at "+y);
+  }
+  const tip=new Box3().setFromPoints(points(/^Antenna.*Tip$/));
+  assert(near(tip.max.x-tip.min.x,.5),id+" antenna ball");
+}
+
 // Compare actual vertex coordinates. A GLB may duplicate UV seams differently,
 // so recover the same loft indices used by Studio's form transition.
 function checkHeads(mini,full,id){
@@ -56,6 +82,7 @@ for(const [id,cast] of Object.entries(CAST)){
     const b=readFileSync(new URL("../../"+directory+"/"+form+".glb",import.meta.url));
     const m=await loadModel(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),form);
     models.push(m);
+    if(form==="Full")checkProfile(m,id);
     assert.equal(m.clips.length,[19,28,29][i]);
     assert(m.signal&&m.speech);
     assert.equal(m.meshes.some(o=>o.name==="Tongue"),id==="KaoPan");

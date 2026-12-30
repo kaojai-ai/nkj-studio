@@ -100,7 +100,7 @@ for i,(form,w,h,depth) in enumerate([('Basic',113,224,43),('Mini',149,277,59),('
     rule(cx-span/2,513,cx+span/2,513,teal,1)
     for sign in (-1,1):rule(cx+span/2*sign,508,cx+span/2*sign,518,teal)
     small(cx,540,form.upper()+'  /  '+str(depth),teal,'C')
-for j,(k,v) in enumerate([('Shell width', '100'),('Shell height', '85'),('Depth with face','44  /  61  /  61'),('Panel width', '79'),('Eye diameter and spacing','16    /    37 between centers'),('Smile stroke','4.8 thick'),('Ball diameter','25  /  31  /  31')]):
+for j,(k,v) in enumerate([('Shell width', '100'),('Shell height', '85'),('Depth with face','44  /  61  /  61'),('Panel width', '79'),('Eye diameter and spacing','16    /    37 between centers'),('Smile stroke','4.8 thick'),('Ball diameter','25  /  25  /  25')]):
     y=203+j*39
     text(488,y,k,13.6,'Bold');text(914,y,v,13.6,'Body',grey,'R');rule(488,y+13,914,y+13)
 para(488,499,'Read each group in Basic, Mini, Full order. Round the shell width to 100. Height excludes the antenna and speech tail. The diagrams mark shell depth without the face.',418,13.5,19)

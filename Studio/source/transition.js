@@ -33,7 +33,8 @@ function columns(name,form){
   if(name.startsWith("socketleg"))return 48;
   if(name.startsWith("socketarm"))return form==="Mini"?40:48;
   if(name.startsWith("arm"))return form==="Mini"?44:80;
-  if(name.startsWith("leg"))return form==="Mini"?48:64;
+  if(name.startsWith("leg"))return 48;
+  if(name==="antennastem")return 36;
   return 0;
 }
 

@@ -24,11 +24,18 @@ destination=Path(os.environ.get('OUTPUT_ROOT',OUT))
 D=destination/'Cast'/CAST if CAST else destination/FORM
 # Mini changes only the limbs and the ground-relative height of the head.
 Z={'Basic':1.16, 'Mini':1.307, 'Full':1.73}[FORM]
-CROWN,BALL=(.061,.31) if LIMBED else (-.099,.25)
+# The shell spans two Blender units. The Full Form brief uses W=100.
+UNIT = .02
+BALL = 12.5 * UNIT
+TIP_Z = .85 + 8 * UNIT + BALL if LIMBED else 1.136
+# Align the shank center and the foot control with the same stance.
+def leg_center(z):
+    return 21*UNIT + (.88 - max(z, 19.5*UNIT*.32))*math.tan(radians(8))
+
 # Give the floating tie enough room through the deepest recoil.
 HOVER=.18 if CAST=='KaoPro' and not LIMBED else 0.
 Z+=HOVER
-HEIGHT=Z+1.235+BALL+CROWN
+HEIGHT=Z+TIP_Z+BALL
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene
 sc.render.fps=24
@@ -99,13 +106,6 @@ TOY=bool(os.environ.get('PARTS'))
 def contour(name,p):
     x,y,z=p
     h=z-Z
-    if name.startswith('Antenna'):
-        z+=CROWN*smooth((h-.8)/.31)
-        if LIMBED and 'Stem' in name:
-            x*=1.2; y*=1.2
-        if not LIMBED and 'Stem' in name:
-            k=1+.51*(1-smooth((h-.8)/.21))
-            x*=k; y*=k
     if name in ('Shell','Face','Eye.L','Eye.R','Smile','Tear'):
         d=x*x+h*h
         if name=='Shell':
@@ -327,67 +327,60 @@ def features():
     ob=loft('Tear',tear(False),ink,'Eyes')
     variant(ob,'TearDrop',tear(True))
 def antenna():
-    rows=[[(x*r, y*r,Z+z) for x,y in polar(36)] for z,r in [(.752,.16),(.843,.16),(.86,.151),(.888,.13),(.95,.124),(1.035,.119),(1.12,.123),(1.18,.13)]]
+    if LIMBED:
+        # Straight frustum, diameter 16 at the shell and 12 at the ball.
+        # Continue the same slope into both surfaces to hide the end caps.
+        stem = [(h, .16 - .25 * (h - .85)) for h in (.79, .85, 1.01, 1.08)]
+    else:
+        # Preserve Basic's shorter flared post.
+        profile = [(.752,.16),(.843,.16),(.86,.151),(.888,.13),(.95,.124),(1.035,.119),(1.12,.123),(1.18,.13)]
+        stem = [(h-.099*smooth((h-.8)/.31), r*(1+.51*(1-smooth((h-.8)/.21)))) for h,r in profile]
+    rows = [[(x*r, y*r, Z+h) for x,y in polar(36)] for h,r in stem]
     loft('Antenna • Stem',rows,fabric,'Antenna')
     rows=[]
     for i in range(-13,14):
         a=i*pi/28
-        rows.append([(BALL*cos(a)*x,BALL*cos(a)*y,Z+1.235+BALL*sin(a)) for x,y in polar(48)])
+        h = TIP_Z + BALL*sin(a)
+        if not LIMBED:
+            # Keep the existing blend into Basic's shorter stem.
+            h += .099*(1-smooth((h+.099-.8)/.31))
+        rows.append([(BALL*cos(a)*x,BALL*cos(a)*y,Z+h) for x,y in polar(48)])
     loft('Antenna • Tip',rows,fabric,'Tip')
 def limbs(s,side):
     suffix='.'+side
-    # A single continuous surface rises from a level floor. The leading
-    # sections arc over the toe, dip at the instep, then turn into the shank.
-    # Fore height, rear height, centre, half-width, front, back, fullness.
-    leg=[
-        ( 0.000, 0.000, 0.579, 0.114,-0.413,-0.155, 0.290),
-        ( 0.000, 0.000, 0.579, 0.250,-0.599, 0.042, 0.620),
-        ( 0.000, 0.000, 0.579, 0.305,-0.678, 0.147, 0.830),
-        ( 0.000, 0.000, 0.579, 0.327,-0.704, 0.195, 0.920),
-        ( 0.004, 0.004, 0.579, 0.348,-0.736, 0.221, 0.960),
-        ( 0.016, 0.016, 0.579, 0.365,-0.760, 0.244, 0.990),
-        ( 0.042, 0.041, 0.579, 0.381,-0.784, 0.262, 1.000),
-        ( 0.082, 0.078, 0.579, 0.391,-0.800, 0.274, 1.000),
-        ( 0.144, 0.123, 0.579, 0.396,-0.805, 0.281, 1.000),
-        ( 0.209, 0.161, 0.578, 0.392,-0.796, 0.283, 1.000),
-        ( 0.269, 0.193, 0.577, 0.382,-0.775, 0.282, 0.980),
-        ( 0.321, 0.223, 0.575, 0.370,-0.743, 0.280, 0.940),
-        ( 0.368, 0.251, 0.573, 0.355,-0.699, 0.278, 0.870),
-        ( 0.405, 0.276, 0.570, 0.339,-0.644, 0.276, 0.760),
-        ( 0.431, 0.300, 0.567, 0.326,-0.582, 0.274, 0.620),
-        ( 0.443, 0.322, 0.563, 0.317,-0.524, 0.272, 0.480),
-        ( 0.444, 0.344, 0.560, 0.310,-0.470, 0.270, 0.350),
-        ( 0.436, 0.365, 0.556, 0.305,-0.420, 0.268, 0.220),
-        ( 0.428, 0.386, 0.553, 0.301,-0.381, 0.267, 0.130),
-        ( 0.426, 0.405, 0.551, 0.299,-0.349, 0.266, 0.070),
-        ( 0.436, 0.426, 0.548, 0.298,-0.326, 0.265, 0.040),
-        ( 0.456, 0.448, 0.545, 0.297,-0.310, 0.264, 0.020),
-        ( 0.485, 0.478, 0.541, 0.297,-0.300, 0.263, 0.000),
-        ( 0.522, 0.520, 0.533, 0.297,-0.294, 0.261, 0.000),
-        ( 0.575, 0.575, 0.515, 0.298,-0.284, 0.255, 0.000),
-        ( 0.637, 0.637, 0.490, 0.298,-0.272, 0.246, 0.000),
-        ( 0.727, 0.727, 0.465, 0.299,-0.257, 0.228, 0.000),
-        ( 0.825, 0.825, 0.437, 0.294,-0.241, 0.205, 0.000),
-        ( 0.906, 0.906, 0.413, 0.280,-0.213, 0.165, 0.000),
-        ( 0.996, 0.996, 0.387, 0.276,-0.210, 0.162, 0.000),
-        ( 1.086, 1.086, 0.363, 0.219,-0.173, 0.125, 0.000),
-        ( 1.167, 1.167, 0.341, 0.166,-0.136, 0.088, 0.000),
-        ( 1.206, 1.206, 0.328, 0.100,-0.096, 0.048, 0.000)]
+    # One continuous boot and shank. The flat sole spans 32 forward
+    # and 16 back. The instep crests 30% of the way from toe to heel.
+    toe, heel = -32*UNIT, 16*UNIT
+    crest = mix(toe, heel, .30)
+    height = 19.5*UNIT
+    # Front height, rear height, half width, front and back of each ring.
+    profile = [
+        (0, 0, .22, -.45, .15),
+        (0, 0, .32, -.56, .25),
+        (.012, .012, .367, -.623, .30),
+        (.065, .065, .38, toe, heel),
+        (.18, .155, .38, toe, heel),
+        (.27, .20, .37, -.616, .317),
+        (.335, .22, .352, -.56, .313),
+        (.375, .25, .335, -.469, .308),
+        (height, .28, .318, crest, .303),
+        (.372, .33, .29, -.34, .295),
+        (.405, .39, .28, -.29, .29),
+        (.55, .55, .28, -.29, .29),
+        (.76, .76, .28, -.265, .25),
+        (.91, .91, .28, -.213, .165),
+        (1.02, 1.02, .26, -.20, .155),
+        (1.16, 1.16, .15, -.13, .08),
+    ]
     rows=[]
-    for fore,rear,x,rx,front,heel,bulge in leg:
-        section=[]
-        for c,d in polar(64):
-            y=mix(front,heel,(d+1)*.5)-.058*bulge*c*c
-            z=mix(rear,fore,((1-d)*.5)**1.41)
-            half=rx*c*(1+bulge*(.188*d*d-.12*d))
-            # Roll the toe gently into a tubular heel without a ridge.
-            if -.19<y<=heel and heel>.18 and z<.54:
-                r=(.299+.012*(1-smooth((z-.16)/.24)))*sqrt(max(0,1-((y+.011)/(heel+.011))**2))
-                t=smooth((y+.19)/.17)*smooth((z-.052)/.166)*(1-smooth((z-.39)/.14))
-                k=.024*min(1,abs(c)*3)
-                half+=math.copysign(t*(max(0,r-abs(half)) + max(0,k-abs(r-abs(half)))**2/(4*k+1e-8)),half)
-            section.append((s*(x+half-.037*y),y+.037*half,z))
-        rows.append(section)
+    for front_z, back_z, radius, front, back in profile:
+        row=[]
+        for c,d in polar(48):
+            u=(d+1)/2
+            z=mix(front_z,back_z,u)
+            x=leg_center(z)
+            row.append((s*(x+radius*c),mix(front,back,u),z))
+        rows.append(row)
     def legweights(p):
         # The raised forefoot is rigid with the sole. Bend above the instep.
         f=min(1,max(0,(p[2]-.272)/.56))
