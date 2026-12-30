@@ -305,8 +305,10 @@ def features():
     for key,dimensions in [
             ('Grin',(.251,.152,-.334)),('Thoughtful',(.134,.033,-.245)),
             ('Concern',(.149,-.069,-.185)),('Firm',(.189,-.032,-.205)),
-            ('Gasp',(.105,-.058,-.205)),('SpeakWide',(.240,.070,-.265)),
-            ('SpeakSmall',(.107,.036,-.238)),('SpeakDeep',(.155,.151,-.352))]:
+            ('Gasp',(.105,-.058,-.205)),
+            # Hold the ends at (±.195, -.188). Only the center lifts, by
+            # at most .037. Even at full weight the stroke is a smile.
+            ('SpeakSoft',(.195,.072,-.260))]:
         variant(ob,key,smile(*dimensions))
 
     def tear(active):

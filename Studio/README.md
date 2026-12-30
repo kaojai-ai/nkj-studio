@@ -30,9 +30,9 @@ Click the **colored name** at the top left. You can also focus it, press Enter, 
 - The top of **Motion** offers **Thai hello**, **Thai tagline**, **Thai help** and **English intro**. Select a take to hear its recording. Each has a matching mouth animation in the GLB. The text panel highlights the current sentence. Use **Talk** to show just the spoken takes and dialogue actions.
 - **Speak** and **Explain** on Mini and Full work silently without a recording. Go to the bottom of **Motion → Talk** and choose **Add voice** to open a WAV, MP3 or other browser-supported audio file under 100 MB. Studio starts **Speak**, or keeps **Explain** when already selected. The timeline follows the recording, repeating the body motion as needed.
 - **Replace** changes the local take. The × button clears it and restores the silent actions. The four recorded takes keep their own audio. Closing this page clears your local recording. Studio never requests microphone access.
-- Set playback speed to **1×** for the original voice. Other speeds change its pitch as well. A clean, single-speaker take gives the best results. The local mouth movement estimates syllables from volume and frequency balance. It cannot identify words or match exact phonemes.
+- Set playback speed to **1×** for the original voice. Other speeds change its pitch as well. A clean, single-speaker take gives the best results. For the single-stroke smile, Studio groups nearby sounds into phrases, ignores brief spikes and eases the smile back to rest during pauses. The recording and body motion keep their original timing.
 
-The four takes are shared N'KaoJai demos. Import a new line for a different speaker. Only N'KaoPan has an open smile, with the tongue and mouth moving together. The other three keep one continuous stroke during speech. The eyes stay round. Choosing a held face while speaking returns the character to the rest pose and stops the voice.
+The four takes are shared N'KaoJai demos. Import a new line for a different speaker. Only N'KaoPan has an open smile, with the tongue and mouth moving together. N’KaoJai, N’KaoOk and N’KaoPro use a single curve called **SpeakSoft**. The middle of the smile lifts gently about once every two thirds of a second. Both ends stay in place. The eyes stay round. Choosing a held face while speaking returns the character to the rest pose and stops the voice.
 
 
 ## Antenna light
@@ -74,7 +74,7 @@ Use N'KaoJai’s **Print** files for fabrication. Frozen GLBs retain separate, o
 
 ## Drive speech in Three.js
 
-Copy `source/speech.js` into a web project. It accepts a decoded Web Audio `AudioBuffer` and a bundled character scene loaded by `GLTFLoader`. Sample the curve after each animation update, using the current offset in the recording. The driver only changes the mouth. It returns `null` when the three speech targets are missing.
+Copy `source/speech.js` into a web project. It accepts a decoded Web Audio `AudioBuffer` and a bundled character scene loaded by `GLTFLoader`. Sample the curve after each animation update, using the current offset in the recording. The driver only changes the mouth. It detects the mouth type from its morph targets. It returns `null` for a mesh with neither supported setup.
 
 ```js
 import { analyzeSpeech, createSpeechDriver } from "./speech.js";
@@ -88,7 +88,14 @@ function updateSpeech(delta, seconds) {
 }
 ```
 
-Call `mouth?.clear()` at the end of a local take. The three weights returned by `track.at(seconds)` are `SpeakWide`, `SpeakSmall` and `SpeakDeep`. For the recorded takes, start the GLB animation and matching audio together. Those clips already contain their own mouth curves. The **Voice** folder contains the recordings, caption files and matching JSON timings. Studio reads each clip’s duration from the JSON frame count and frame rate, falling back to the GLB when the timing file is absent.
+Call `mouth?.clear()` at the end of a local take. To use one recording with another character, reuse the analyzed track and create a driver for the new model.
+
+| Character | Local recording | Recorded cue file |
+| --- | --- | --- |
+| N'KaoJai, N'KaoOk, N'KaoPro | `track.softAt(seconds)` returns one value for `SpeakSoft` | `controls` and `weights` |
+| N'KaoPan | `track.at(seconds)` returns `SpeakWide`, `SpeakSmall` and `SpeakDeep` for both the smile and tongue | `kaoPan.controls` and `kaoPan.weights` |
+
+If upgrading a previous project, replace the GLB and copy the matching `speech.js`. The earlier three-target rigs still use their original articulation. For the recorded takes, start the GLB animation and matching audio together. Those clips already contain their own mouth curves. The **Voice** folder contains the recordings, caption files and matching JSON timings. Studio reads each clip’s duration from the JSON frame count and frame rate, falling back to the GLB when the timing file is absent.
 
 | Studio action | GLB clip | Audio |
 | --- | --- | --- |
@@ -137,6 +144,6 @@ npm ci
 node build.cjs
 ```
 
-With Node.js 22 or newer, run `node check-signals.mjs` in the same folder to check pulse timing, hard on/off transitions, the Rainbow color cycle, tip isolation and loop boundaries for all twelve models. Run `node check-forms.mjs` for the Mini and Full head match, character props, action counts, six transitions per character, interrupted changes and signal attachment.
+With Node.js 22 or newer, run `node check-speech.mjs` to check speech timing, silence, seeking and the two mouth types. Run `node check-signals.mjs` in the same folder to check pulse timing, hard on/off transitions, the Rainbow color cycle, tip isolation and loop boundaries for all twelve models. Run `node check-forms.mjs` for the Mini and Full head match, character props, action counts, six transitions per character, interrupted changes and signal attachment.
 
 Keep the bundled Outfit font and license in `../../Materials/Outfit.ttf` and `../../Materials/Outfit-OFL.txt`. The builder reads one GLB per form under `../../Basic`, `../../Mini` and `../../Full`, and three per companion under `../../Cast/{KaoOk,KaoPan,KaoPro}`. It embeds the four title portraits from `portraits/` and writes `../index.html`. Shared binary ranges are stored once and restored byte for byte when you select a model. The builder reads the four MP3s listed above from `../../Voice/` and their matching JSON sentence timings. Missing recordings leave their clips silent. To override the paths, use `node build.cjs Basic.glb Full.glb viewer.html Intro-TH.mp3 Intro-EN.mp3`. Keep Intro-TH2.mp3 and Intro-TH3.mp3 next to Intro-TH.mp3. All source models use +Y up and face +Z. The renderer normalizes display size only. Dependency licenses are embedded at the end of the HTML source.

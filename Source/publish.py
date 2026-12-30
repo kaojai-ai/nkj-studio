@@ -1,4 +1,20 @@
 """Create named, editable cyclic actions, then export the runtime and film files."""
+def phrase_curve(curve,keys):
+    # Keep the master easy to edit. Horizontal handles at thirds evaluate to
+    # exactly the same smoothstep as the 24 fps samples in the exchange files.
+    points=curve.keyframe_points
+    points.clear()
+    points.add(len(keys))
+    for i,(f,value) in enumerate(keys):
+        key=points[i]
+        x=f+1
+        key.co=(x,value)
+        key.interpolation='BEZIER'
+        key.handle_left_type=key.handle_right_type='FREE'
+        key.handle_left=(x-((f-keys[i-1][0])/3 if i else 1),value)
+        key.handle_right=(x+((keys[i+1][0]-f)/3 if i+1<len(keys) else 1),value)
+    curve.update()
+
 if os.environ.get('BUILD'):
     D.mkdir(parents=True,exist_ok=True)
     for o in objects:
@@ -23,6 +39,9 @@ if os.environ.get('BUILD'):
             for key,ctrl in face_controls.items():
                 ctrl.keyframe_insert(data_path='["'+key+'"]',frame=f+1,group=ctrl.name)
         for fc in list(act.fcurves):
+            if name in SOFT_KEYS and fc.data_path.endswith('["SpeakSoft"]'):
+                phrase_curve(fc,SOFT_KEYS[name])
+                continue
             if all(abs(k.co.y-fc.keyframe_points[0].co.y)<1e-6 for k in fc.keyframe_points):
                 # Keep static pose channels keyed at the same two endpoints.
                 value=fc.keyframe_points[0].co.y
@@ -94,6 +113,8 @@ if os.environ.get('BUILD'):
     info.write("\nDIALOGUE\nUse the audio in Voice. IntroThai uses Intro-TH.wav, TaglineThai uses Intro-TH2.wav and HelpThai uses Intro-TH3.wav. For IntroEnglish use Intro-EN.wav. Align the first audio sample to frame 1. The face curves are part of the action. The regular masters have no soundtrack.\n")
     if CAST=='KaoPan':
         info.write("\nThe Rotor bone spins the propeller. Smile drives the mouth and tongue together.\n")
+    else:
+        info.write("\nOn the Smile bone, edit SpeakSoft from 0 to 1. It lifts the center of the smile while the corners stay in place. Space the peaks about two thirds of a second apart and let the curve settle at a pause.\n")
     bpy.ops.wm.save_as_mainfile(filepath=str(D/(FORM+'.blend')),compress=True)
     if not CAST:
         (D/'actions.json').write_text(json.dumps({'form':FORM,'fps':24,'loopFrames':clips,'controls':list(centers),'expressions':{o.name:list(o.data.shape_keys.key_blocks.keys())[1:] for o in objects if o.data.shape_keys}},indent=2))

@@ -152,7 +152,7 @@ item(490,306,'Close-up and film','Blender uses cool teal fibers and a warm ivory
 item(490,438,'Web and collectible','Use the matte GLB for interaction. In Studio, compare Plush, Vinyl and Flat. In a paint proof, match the physical teal under neutral light before deciding on the final finish.',410)
 foot('FACE   /   Keep the eyes solid teal and the smile a single stroke. Only Sorry adds a tear.')
 page(10,'Rigging','Pose from the center out','At 24 frames per second, Basic uses six bones, Mini uses 18 and Full uses 20. The propeller adds one on N’KaoPan.')
-left=[('Root','Move the whole character, including both feet. Use this for travel or lift.'),('Shell','Tilt the body. Use small amounts of vertical squash with a little sideways expansion.'),('Antenna  /  Tip','Keep the post aligned with the face. Only Think and Look Around add a small tilt, up to 0.65°.'),('Eyes  /  Smile','Use the custom properties on these pose bones to drive 19 shape keys. Eyes also controls the tear.')]
+left=[('Root','Move the whole character, including both feet. Use this for travel or lift.'),('Shell','Tilt the body. Use small amounts of vertical squash with a little sideways expansion.'),('Antenna  /  Tip','Keep the post aligned with the face. Only Think and Look Around add a small tilt, up to 0.65°.'),('Eyes  /  Smile','The Smile bone has one speech control, SpeakSoft. The Eyes bone also controls the tear.')]
 right=[('Arm  /  Elbow','Start the gesture at the shell. Bend the arm in a broad curve and check the silhouette from the side.'),('Hand  /  Thumb','Move Mini’s round hand as a whole. On Full, the thumb is part of the mitten surface. Flex it only slightly.'),('Thigh  /  Shin  /  Foot','Start with straight legs. Follow the shell with the thighs and adjust each foot to hold its ground contact.'),('Left and right','L and R follow the character. Full waves with its right hand on the viewer’s left.')]
 for i,items in enumerate([left,right]):
     x=45+452*i;small(x,196,'ALL FORMS' if not i else 'MINI AND FULL')
@@ -227,24 +227,26 @@ for j,(code,name) in enumerate([('TH','Thai hello'),('TH2','Thai tagline'),('TH3
 para(44,568,'Start the matching WAV at frame 1 in Blender. All three forms use the same speech timing at 24 frames per second.',865,13.5)
 foot('VOICE   /   Each take includes WAV and MP3 audio, SRT captions and a JSON sheet of mouth cues.')
 
-page(14,'Dialogue','Speak with one stroke','Keep the eyes round. Vary the smile on strong syllables. Only N’KaoPan speaks with an open mouth.')
+page(14,'Dialogue','Speak with one stroke','Keep the corners still. Lift the center gently, then let it settle. Only N’KaoPan speaks with an open mouth.')
 photo('Guide/Studio-Thai.png',44,180,478,289,False,2.5)
-item(552,204,'Use a recorded take','Play Thai hello, Thai tagline, Thai help or English intro. Each action includes its own mouth movement. Studio plays the paired audio.',352)
-item(552,322,'Try a new line','Open Motion / Talk. Choose Speak, or Explain on Mini and Full. Use Add voice at the bottom. Studio follows the rhythm of your recording.',353)
+item(552,204,'A small lift','N’KaoJai, N’KaoOk and N’KaoPro keep their signature smile. The five poses below show the opening of Thai hello.',352)
+item(552,322,'Try a new line','Choose Motion / Talk and select Add voice. The smile moves in slow arcs through a phrase and rests during pauses.',353)
 rule(44,490,916,490)
-# Project the centerlines used in model.py at a shared scale.
-for j,(key,width,depth) in enumerate([('Rest',.195,.109),('SpeakWide',.240,.070),
-                                      ('SpeakSmall',.107,.036),('SpeakDeep',.155,.151)]):
-    x=149+j*221
+# The first gentle arc in the edited Thai greeting. Keep the endpoints aligned.
+greeting=json.loads((root/'Voice/Intro-TH.json').read_text())
+for j,frame in enumerate([0,4,8,12,17]):
+    x=128+j*176
+    weight=greeting['weights'][frame][0]
+    depth=.109-.037*weight
     stroke=c.beginPath()
     for k in range(33):
         t=k/16-1
-        y=535+150*depth*(.5-.78*t*t-.22*t**4)
-        (stroke.moveTo if k==0 else stroke.lineTo)(x+150*width*t,H-y)
-    c.saveState();c.setStrokeColor(HexColor('#11BAA6'));c.setLineWidth(14.4)
+        y=517+242*depth*(1-.78*t*t-.22*t**4)
+        (stroke.moveTo if k==0 else stroke.lineTo)(x+242*.195*t,H-y)
+    c.saveState();c.setStrokeColor(HexColor('#11BAA6'));c.setLineWidth(242*.096)
     c.setLineCap(1);c.setLineJoin(1);c.drawPath(stroke,stroke=1,fill=0);c.restoreState()
-    label(x,580,key)
-foot('BLENDER   /   Key the Smile bone’s custom properties. Return all three to zero for the resting smile.')
+    label(x,580,f'{frame/24:.2f} s')
+foot('BLENDER   /   On the Smile bone, set SpeakSoft to 0 for rest and 1 for the fullest lift.')
 
 basic=json.loads((root/'Basic'/'actions.json').read_text())['loopFrames']
 full=json.loads((root/'Full'/'actions.json').read_text())['loopFrames']

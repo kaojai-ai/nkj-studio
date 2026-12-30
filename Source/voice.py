@@ -1,9 +1,4 @@
-"""Map word accents and recorded energy to one unbroken, rounded stroke.
-
-The three cue letters below are graphic timing marks, not anatomical
-visemes. W stretches the smile, S draws the ends in, D deepens the curve.
-Edit the marks with the recording in view, then rebuild the master.
-"""
+"""Direct the single-stroke smile by phrase. Keep KaoPan's original articulation."""
 import json
 import wave
 from pathlib import Path
@@ -12,7 +7,36 @@ from prepare_thai import TAKES
 
 root=Path(__file__).resolve().parents[1]/'Voice'
 RATE=24
-tracks=('SpeakWide','SpeakSmall','SpeakDeep')
+PAN_TRACKS=('SpeakWide','SpeakSmall','SpeakDeep')
+# Zero-based frames on the edited recordings. Even the shortest syllables
+# belong to a larger arc. Holds at zero let the smile settle between lines.
+SOFT_KEYS={
+    'IntroThai': [(0,0),(8,.78),(17,0),(27,.88),(35,.21),(43,.75),
+                  (50,.19),(57,.83),(64,.08),(74,.91),(84,0),(87,0)],
+    'TaglineThai': [(0,0),(10,.92),(18,.16),(27,.77),(36,0),(38,0)],
+    'HelpThai': [(0,0),(9,.77),(17,.18),(26,.87),(34,.23),(42,.72),
+                 (49,.12),(57,.88),(65,.19),(73,.74),(79,.22),(85,.76),(93,0)],
+    'IntroEnglish': [(0,0),(5,0),(15,.82),(24,.19),(33,.88),(42,.23),
+                     (50,.76),(58,.12),(67,.83),(76,.24),(84,.91),(94,0),
+                     (102,0),(112,.86),(121,.17),(130,.73),(139,.21),
+                     (148,.85),(157,.15),(166,.71),(174,.17),(184,.9),
+                     (193,.19),(202,.78),(212,0),(216,0)],
+    'Speak': [(0,0),(2,0),(11,.81),(19,.15),(28,.73),(36,.18),(44,.9),
+              (54,0),(57,0),(65,.78),(74,.17),(84,.88),(94,0),(96,0)]
+}
+SOFT_KEYS['Explain']=SOFT_KEYS['Speak']
+
+def soft_samples(keys,frames):
+    """Horizontal tangents with a third-interval handle at both ends."""
+    assert keys[0]==(0,0) and keys[-1]==(frames,0)
+    samples=[]
+    for (a,y),(b,z) in zip(keys,keys[1:]):
+        assert b>a and 0<=z<=1
+        for frame in range(a,b):
+            t=(frame-a)/(b-a)
+            samples.append([round(y+(z-y)*t*t*(3-2*t),6)])
+    return samples+[[0.0]]
+
 def score(code,action,lines,beats):
     filename='Intro-'+code
     with wave.open(str(root/(filename+'.wav')),'rb') as wav:
@@ -30,8 +54,7 @@ def score(code,action,lines,beats):
     rms=np.array([np.sqrt(np.mean(chunk**2)) for chunk in np.array_split(signal,n)])
     intensity=np.clip((20*np.log10(rms+1e-6)+39)/23,0,1)
     strength=np.convolve(intensity,[.19,.51,.23,.07],mode='same')
-    # Let each gesture lead the stressed vowel slightly. A short neutral hold
-    # between phrases restores the original smile and keeps pauses readable.
+    # Only KaoPan's mouth and tongue follow the individual vowel accents.
     marks=[(float(t),shape,float(amt)) for t,shape,amt in beats]
     weights=np.zeros((n+1,3))
     for f in range(n):
@@ -47,14 +70,15 @@ def score(code,action,lines,beats):
     assert not weights[0].any() and not weights[n].any()
     out={'action':action,'fps':RATE,'frames':n,'duration':n/RATE,
          'sentences':[{'text':text,'start':start,'end':end} for start,end,text in lines],
-         'controls':tracks,'weights':weights.round(5).tolist()}
+         'controls':['SpeakSoft'],'weights':soft_samples(SOFT_KEYS[action],n),
+         'kaoPan':{'controls':PAN_TRACKS,'weights':weights.round(5).tolist()}}
     (root/(filename+'.json')).write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\n')
     def stamp(t):
         ms=round(t*1000)
         return f'{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}'
     sub='\n\n'.join(f'{k+1}\n{stamp(start)} --> {stamp(end)}\n{text}' for k,(start,end,text) in enumerate(lines))
     (root/(filename+'.srt')).write_text(sub+'\n')
-    print(filename,n,weights.max(0).round(3))
+    print(filename,n,'frames',len(SOFT_KEYS[action]),'smile keys')
 
 if __name__=='__main__':
     score('TH','IntroThai',[(.61,1.16,'สวัสดีครับ'),(1.37,3.02,'ผมชื่อน้องเข้าใจ'),(3.16,3.98,'มีอะไรให้ช่วยครับ')],[

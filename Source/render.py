@@ -82,9 +82,9 @@ if job=='plates':
 if job=='poses':
     items=[('Idle',33,0),('Dance',10,-7),('Bow',31,17),('Think',37,-16),('Celebrate',21,5),('LookAround',20,4),('Bounce',17,-19)]
     if full or mini:items+=[('Jump',19,15),('Point',31,17),('Run',5,-53),('Wai',36,-8),('Walk',18,21),('Present',36,-15),('Hello',38,7),('Wave',1,-6)]
-    items += [('Nod',13,3),('ShakeHead',18,0),('Listen',25,0),('Speak',17,0),
+    items += [('Nod',13,3),('ShakeHead',18,0),('Listen',25,0),('Speak',12,0),
               ('Sorry',48,0),('Angry',31,0),('Frightened',33,0),('Euphoria',30,0),
-              ('IntroThai',18,0),('TaglineThai',22,-4),('HelpThai',44,3),('IntroEnglish',45,0)]
+              ('IntroThai',28,0),('TaglineThai',28,-4),('HelpThai',43,3),('IntroEnglish',51,0)]
     if full or mini:items += [('Explain',66,0),('HighFive',32,0)]
     for name,f,a in items:
         if mini and name=='Wai':continue

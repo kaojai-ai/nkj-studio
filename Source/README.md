@@ -11,7 +11,7 @@ python Source/prepare_thai.py
 python Source/voice.py
 ```
 
-Each mono 48 kHz recording uses 2,000 samples per frame. The Thai cuts retain the pauses within each sentence. The cue file combines a hand-timed series of accents and the recorded level to animate one stroke. Rebuild all three masters and the companion files after changing a timing file. To change the lines in the title cut, also edit the Thai line breaks and highlighting in **dialogue.py**.
+Each mono 48 kHz recording uses 2,000 samples per frame. The Thai cuts retain the pauses within each sentence. For the three single-stroke characters, edit the zero-based frame and lift pairs in `SOFT_KEYS` in **voice.py**. The Smile bone has one speech control, `SpeakSoft`. A few horizontal Bézier handles in Blender give the same easing as the sampled weights in the GLB, FBX and USD. For N’KaoPan, the accented beats and recording level drive three mouth and tongue shapes. Each cue JSON keeps those weights under `kaoPan`. Run **voice.py** and rebuild the affected masters and companion files after a timing change. To change the lines in the title cut, also edit the Thai line breaks and highlighting in **dialogue.py**.
 
 ## Masters
 
@@ -55,7 +55,7 @@ blender -b Full/Full.blend --python-exit-code 1 -P Source/check_clearance.py
 blender -b Full/Full.blend --python-exit-code 1 -P Source/check_pose.py
 ```
 
-The import and face checks compare each master with the FBX and both GLBs, including the 19 facial controls. Signal checks cover all seven states. The antenna check tests geometry contact, mounting position, length, tilt and ball scale on every key. The post inherits shell rotation. Its scale cancels the squash in the body. Keep the post and tip aligned during the bounce. Only Think and LookAround add a small tilt. The last two check the front lip against the leg throughout all Full clips, then the waving mitten and stationary soles in Wave and Hello. Their geometry selections are specific to this asset.
+The import and face checks compare each master with the FBX and both GLBs, including the 17 facial controls on N’KaoJai. Signal checks cover all seven states. The antenna check tests geometry contact, mounting position, length, tilt and ball scale on every key. The post inherits shell rotation. Its scale cancels the squash in the body. Keep the post and tip aligned during the bounce. Only Think and LookAround add a small tilt. The last two check the front lip against the leg throughout all Full clips, then the waving mitten and stationary soles in Wave and Hello. Their geometry selections are specific to this asset.
 
 ## USD and AR
 

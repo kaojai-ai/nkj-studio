@@ -6,7 +6,7 @@ export const extremes={
   angry:{label:"Angry",targets:["angryr","angryl","firm"]},
   frightened:{label:"Frightened",targets:["wider","widel","gasp"]}
 };
-const speechNames=["speakwide","speaksmall","speakdeep"];
+const speechNames=["speaksoft","speakwide","speaksmall","speakdeep"];
 export const canonical=value=>String(value||"").toLowerCase().replace(/[^a-z]/g,"");
 export const actionKey=entry=>canonical(entry?.label);
 export const canTalk=entry=>["speak","explain"].includes(actionKey(entry));

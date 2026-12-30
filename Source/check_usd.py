@@ -35,7 +35,7 @@ for file in (base/form/(form+suffix) for form in forms for suffix in ('.usdc','.
         a=q.GetAnimQuery()
         keys=list(a.GetBlendShapeOrder())
         curves=np.array([np.asarray(a.ComputeBlendShapeWeights(t)) for t in range(end+1)])
-        assert len(keys)==19 and curves.shape==(end+1,19)
+        assert 'SpeakSoft' in keys and len(keys)==17 and curves.shape==(end+1,17)
         assert not curves[0].any() and not curves[-1].any()
         assert (curves.max()>.65)==(action in REACTIONS or action in DIALOGUE or action in ('Speak','Explain'))
         if action in DIALOGUE:

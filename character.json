@@ -135,9 +135,7 @@
           "Concern",
           "Firm",
           "Gasp",
-          "SpeakWide",
-          "SpeakSmall",
-          "SpeakDeep"
+          "SpeakSoft"
         ],
         "Tear": [
           "TearDrop"
@@ -313,9 +311,7 @@
           "Concern",
           "Firm",
           "Gasp",
-          "SpeakWide",
-          "SpeakSmall",
-          "SpeakDeep"
+          "SpeakSoft"
         ],
         "Tear": [
           "TearDrop"
@@ -538,9 +534,7 @@
           "Concern",
           "Firm",
           "Gasp",
-          "SpeakWide",
-          "SpeakSmall",
-          "SpeakDeep"
+          "SpeakSoft"
         ],
         "Tear": [
           "TearDrop"
@@ -588,7 +582,7 @@
       "Angry",
       "Frightened"
     ],
-    "speech": "One continuous stroke with rounded ends. Change width, spread and curvature only.",
+    "speech": "One rounded stroke for N’KaoJai, N’KaoOk and N’KaoPro. Keep the corners in place and lift the center slightly through each phrase. Only N’KaoPan speaks with an open smile.",
     "miniLimbStyle": "Close-set feet, short continuous arms with round ends and no separate thumbs. No wai.",
     "miniHead": "Use the Full shell, face, speech tail and antenna at 1:1 scale. Lower the entire head by 0.423 scene units.",
     "mainCharacter": "KaoJai"
@@ -780,9 +774,7 @@
     "startFrame": 1,
     "webController": "Studio/source/speech.js",
     "mouthControls": [
-      "SpeakWide",
-      "SpeakSmall",
-      "SpeakDeep"
+      "SpeakSoft"
     ],
     "thaiEdit": {
       "frames": 218,
@@ -853,7 +845,7 @@
     "voiceFor": "KaoJai",
     "castPlayback": "The four recordings are shared demos. Supply a new line for another character in Motion / Talk.",
     "castExceptions": {
-      "KaoPan": "Smile and Tongue share the three speaking cues."
+      "KaoPan": "Use the kaoPan object in each voice JSON for three linked Smile and Tongue weights."
     }
   },
   "formTransition": {
@@ -912,7 +904,10 @@
             "png": "Full/Full.png"
           }
         }
-      }
+      },
+      "mouthControls": [
+        "SpeakSoft"
+      ]
     },
     "KaoOk": {
       "title": "N'KaoOk",
@@ -965,7 +960,10 @@
             "png": "Cast/KaoOk/Full.png"
           }
         }
-      }
+      },
+      "mouthControls": [
+        "SpeakSoft"
+      ]
     },
     "KaoPan": {
       "title": "N'KaoPan",
@@ -1019,7 +1017,12 @@
             "png": "Cast/KaoPan/Full.png"
           }
         }
-      }
+      },
+      "mouthControls": [
+        "SpeakWide",
+        "SpeakSmall",
+        "SpeakDeep"
+      ]
     },
     "KaoPro": {
       "title": "N'KaoPro",
@@ -1073,7 +1076,10 @@
             "png": "Cast/KaoPro/Full.png"
           }
         }
-      }
+      },
+      "mouthControls": [
+        "SpeakSoft"
+      ]
     }
   }
 }

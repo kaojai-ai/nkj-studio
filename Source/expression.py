@@ -25,13 +25,15 @@ for feature in objects:
         value.targets[0].id=rig
         value.targets[0].data_path=owner.path_from_id()+'["'+key.name+'"]'
 
-# Different combinations of width, depth and puckering keep the two rounded
-# ends separate. Each attack and release stays within the same open stroke.
-SPEECH=('SpeakWide','SpeakSmall','SpeakDeep')
+from voice import SOFT_KEYS, PAN_TRACKS, soft_samples
+
+SPEECH=PAN_TRACKS if CAST=='KaoPan' else ('SpeakSoft',)
+soft_demo=soft_samples(SOFT_KEYS['Speak'],96)
+
 def pulse(t,begin,peak,finish):
     return smooth((t-begin)/(peak-begin))*smooth((finish-t)/(finish-peak))
 
-def talking(t):
+def pan_talking(t):
     syllables=[
         (3,6,9,0,.92),(8,10,14,1,.71),(12,16,21,2,.92),
         (20,23,27,0,.72),(25,28,31,1,.84),(30,34,39,2,.81),
@@ -45,15 +47,17 @@ for language in ('TH','TH2','TH3','EN'):
     timing=OUT/'Voice'/('Intro-'+language+'.json')
     if timing.exists():
         sheet=json.loads(timing.read_text())
-        assert tuple(sheet['controls'])==SPEECH
-        recordings[sheet['action']]=sheet['weights']
+        channel=sheet['kaoPan'] if CAST=='KaoPan' else sheet
+        assert tuple(channel['controls'])==SPEECH
+        recordings[sheet['action']]=channel['weights']
 
 def face_values(action,u):
     if action in recordings:
         samples=recordings[action]
         return dict(zip(SPEECH,samples[round((len(samples)-1)*u)]))
     if action in ('Speak','Explain'):
-        return dict(zip(SPEECH,talking(u*96)))
+        samples=pan_talking(u*96) if CAST=='KaoPan' else soft_demo[round(u*96)]
+        return dict(zip(SPEECH,samples))
     if action not in ('Sorry','Angry','Euphoria','Frightened'):return {}
     # The reaction appears after the anticipation, holds, and releases once.
     start,on,off,finish={

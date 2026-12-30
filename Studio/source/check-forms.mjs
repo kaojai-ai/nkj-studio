@@ -59,6 +59,9 @@ for(const [id,cast] of Object.entries(CAST)){
     assert.equal(m.clips.length,[19,28,29][i]);
     assert(m.signal&&m.speech);
     assert.equal(m.meshes.some(o=>o.name==="Tongue"),id==="KaoPan");
+    const controls=Object.keys(m.speech.mesh.morphTargetDictionary).filter(k=>k.startsWith("Speak")).sort();
+    assert.deepEqual(controls,id==="KaoPan"?["SpeakDeep","SpeakSmall","SpeakWide"]:["SpeakSoft"],
+      id+" "+form+" speech controls");
     const expected={KaoJai:[],KaoPan:["PropellerL","PropellerR"],KaoOk:["DaisyPetals","DaisyCenter"],KaoPro:["Glasses","Tie"]}[id];
     for(const part of expected)assert(m.meshes.some(x=>x.name===part),id+" is missing "+part);
     for(const key of ["speak","introthai","taglinethai","helpthai",cast.start[i]])

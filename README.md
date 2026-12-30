@@ -24,7 +24,7 @@ For offline use, download [Studio/index.html](Studio/index.html) and open it loc
 | [**N'KaoPan**](Cast/KaoPan) | Celebrate | Celebrate | Dance | Orange with a spinning propeller beanie, playful and curious |
 | [**N'KaoPro**](Cast/KaoPro) | Think | Point | Present | Navy with glasses and a teal tie, calm and precise |
 
-[Watch the four Mini gestures together](Guide/Mini-gestures.mp4). Studio starts each character with the gesture shown above. If you select a compatible action or recording, it continues when you switch. Only N'KaoPan has an open mouth and a tongue. The other three speak with a single curved stroke.
+[Watch the four Mini gestures together](Guide/Mini-gestures.mp4). Studio starts each character with the gesture shown above. If you select a compatible action or recording, it continues when you switch. Only N'KaoPan has an open mouth and a tongue. N’KaoJai, N’KaoOk and N’KaoPro keep their usual smile. Its center rises and settles gently while the two rounded ends stay in place.
 
 ![All four characters and their three forms](Guide/Family.png)
 
@@ -64,7 +64,7 @@ For the whole performance, open [Basic Thai.blend](Basic/Movies/Thai.blend), [Mi
 
 The [Thai introduction](Thai.mp4) alternates Full, Basic and Full. It runs for 218 frames at 24 fps, about 9.08 seconds. Use the [combined WAV](Voice/Thai.wav), [MP3](Voice/Thai.mp3) or [subtitles](Voice/Thai.srt) when editing. The three supplied recordings were trimmed at the edges, mixed to mono and level-balanced. Pauses within each line and the original pace are preserved. The English take is an optional original synthetic voice.
 
-The regular Blender masters, GLBs, FBXs and USDC files contain the facial animation. Pair a single recording with the first frame of the corresponding action. [Voice](Voice/) contains matching 48 kHz WAVs, MP3s, SRTs and frame-by-frame JSON weights. The [speech controller](Studio/source/speech.js) can estimate a one-stroke mouth performance for a different recording in Three.js.
+The regular Blender masters, GLBs, FBXs and USDC files contain the facial animation. Pair a single recording with the first frame of the corresponding action. [Voice](Voice/) contains matching 48 kHz WAVs, MP3s, SRTs and frame-by-frame JSON weights. The [speech controller](Studio/source/speech.js) detects the character’s mouth controls automatically. Use the updated GLB and controller together when importing a new voice.
 
 Use the [shot recipes](Guide/Movie-references.md) for image-to-video generation. Each form includes eight transparent views, a still per action, 24 fps MP4 references and shadow-free VP9 WebMs in **Movies/Transparent**. The spoken WebMs include Opus audio. Some players discard alpha. Use Studio’s transparent PNG frames and WAV in those editors.
 
@@ -83,7 +83,7 @@ N’KaoJai opens in Wave on both standing forms. Use Hello for the full lift and
 1. Open a master in Blender 4.3.2. Press Space to play or F12 to render. Select the armature in the Outliner and enable overlays with Shift + Alt + Z to see the rig in Pose Mode.
 2. In **Dope Sheet → Action Editor**, duplicate the action before editing. Set the timeline from frame 1 through the count in that form’s actions.json. The extra final key is a closing copy for looping.
 3. **Root** controls travel. **Shell** tilts and compresses the body. The Mini and Full legs branch from Root so their soles can stay still as the shell moves. Adjust the thigh and shin when changing the body pose. L and R follow the character’s own perspective.
-4. In Pose Mode select **Eyes** or **Smile**. Edit the keyed custom properties in **Bone Properties** to drive the shape keys. Use **SpeakWide**, **SpeakSmall** and **SpeakDeep** to vary the single mouth stroke. Keep the eyes as opaque circles for speech and everyday movement.
+4. In Pose Mode select **Eyes** or **Smile**. Edit the keyed custom properties in **Bone Properties** to drive the shape keys. On the three single-stroke characters, use **SpeakSoft** on the Smile bone. Zero gives the resting smile and one gives a small lift at the center. Place a few smooth peaks through each phrase and return to zero during pauses. N’KaoPan keeps **SpeakWide**, **SpeakSmall** and **SpeakDeep** for the open mouth and tongue. Keep the eyes as opaque circles for speech and everyday movement.
 5. Save **Sorry**, **Euphoria**, **Angry** and **Frightened** for [exceptional moments](Guide/Expressions.mp4). Only Sorry adds a tear. For Sorry, Full brings both hands together in a wai and Mini lifts both short arms before bowing. All four poses return to the calm face.
 6. For close-ups, leave the render-only surface subdivision and short fibers enabled. For vinyl, disable the Plush modifier and use the [material library](Materials/README.md). Keep the tip material assigned when using the signal.
 

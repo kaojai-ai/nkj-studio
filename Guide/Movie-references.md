@@ -45,7 +45,7 @@ One continuous front shot. The thicker character stands on two straight, slightl
 
 ## Speaking
 
-Use the [Thai cut](../Thai.mp4) to hear the three lines in order. For a clean, uncaptioned shot, choose IntroThai, TaglineThai or HelpThai in the selected form’s Movies folder. Match it to Intro-TH, Intro-TH2 or Intro-TH3 in [Voice](../Voice/). IntroEnglish is a separate English take. The face keeps both eyes solid and round. Vary the width and depth of the smile on the accented syllables. Maintain a single open stroke with two rounded ends, including during pauses. Leave out teeth, lips and a mouth cavity.
+Use the [Thai cut](../Thai.mp4) to hear the three lines in order. For a clean, uncaptioned shot, choose IntroThai, TaglineThai or HelpThai in the selected form’s Movies folder. Match it to Intro-TH, Intro-TH2 or Intro-TH3 in [Voice](../Voice/). IntroEnglish is a separate English take. The face keeps both eyes solid and round. Hold the corners of the smile still and let the center rise a little, then settle slowly. Keep the same width, rounded tips and stroke thickness. Let the smile rest across longer pauses. One gentle rise every 15–20 frames is enough during a phrase. Leave out teeth, lips and a mouth cavity.
 
 In an editor, start the matching WAV on frame 1 at 24 fps. The [Basic](../Basic/Movies/Thai.blend), [Mini](../Mini/Movies/Thai.blend) and [Full](../Full/Movies/Thai.blend) Blender timelines already have the three Thai takes packed and aligned. The transparent WebMs carry the same performances. For new lines, choose **Motion → Talk → Add voice** in [NKJ Studio](https://kaojai-ai.github.io/nkj-studio/).
 
