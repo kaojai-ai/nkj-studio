@@ -1,25 +1,25 @@
 {
   "units": "mm",
   "dimensions_xyz_mm": [
-    100.948,
-    40.447,
+    103.924,
+    38.567,
     100.0
   ],
-  "triangles": 37964,
+  "triangles": 34874,
   "watertight": true,
   "connected_bodies": 1,
-  "volume_cm3": 122.016,
-  "floor_contact_mm2": 952.31,
+  "volume_cm3": 127.914,
+  "floor_contact_mm2": 884.756,
   "flat_support_patches": 2,
   "max_adjacent_normal_angle_deg": 129.054,
   "homogeneous_center_of_mass_mm": [
-    -0.348,
-    -3.19,
-    45.773
+    -0.337,
+    -2.45,
+    47.594
   ],
-  "margin_to_support_hull_mm": 9.673,
-  "ideal_static_tip_angle_deg": 11.93,
+  "margin_to_support_hull_mm": 12.894,
+  "ideal_static_tip_angle_deg": 15.16,
   "check_3mf": "lib3mf strict, oriented, per-triangle materials verified",
-  "teal_triangles": 34335,
-  "white_triangles": 3629
+  "teal_triangles": 31016,
+  "white_triangles": 3858
 }

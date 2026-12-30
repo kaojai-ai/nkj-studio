@@ -27,14 +27,15 @@ def mini_limbs(s,side):
         f=min(1,max(0,(p.z-.12)/.335))
         return {'Foot'+suffix:(1-f)**2,'Shin'+suffix:2*f*(1-f),'Thigh'+suffix:f*f}
     loft('Leg'+suffix,rows,fabric,foot_weights)
-    rows=[foot_ring(*ring) for ring in (
-        (.45,.236,.218),(.455,.25,.235),(.461,.257,.245),(.471,.259,.248),
-        (.48,.256,.246),(.491,.246,.24),(.517 if TOY else .503,.235,.23))]
-    loft('Socket.Leg'+suffix,rows,seam,'Shell')
-    rows=[]
-    for dx,r in [(-.084,.122),(-.04,.16),(-.011,.181),(.006,.185),(.012,.18),(.021,.165),(.025,.137)]:
-        rows.append([(s*(.987+dx-.046*max(0,-c)**2-.012*max(0,-d)**2),-.18+r*c,Z-.248+r*d) for c,d in polar(40)])
-    loft('Socket.Arm'+suffix,rows,seam,'Shell')
+    if not TOY:
+        rows=[foot_ring(*ring) for ring in (
+            (.45,.236,.218),(.455,.25,.235),(.461,.257,.245),(.471,.259,.248),
+            (.48,.256,.246),(.491,.246,.24),(.503,.235,.23))]
+        loft('Socket.Leg'+suffix,rows,seam,'Shell')
+        rows=[]
+        for dx,r in [(-.084,.122),(-.04,.16),(-.011,.181),(.006,.185),(.012,.18),(.021,.165),(.025,.137)]:
+            rows.append([(s*(.987+dx-.046*max(0,-c)**2-.012*max(0,-d)**2),-.18+r*c,Z-.248+r*d) for c,d in polar(40)])
+        loft('Socket.Arm'+suffix,rows,seam,'Shell')
     rows=[];indexes=[]
     a0=radians(39)
     def ring(u,offset=0,k=1):
@@ -43,7 +44,10 @@ def mini_limbs(s,side):
         z=Z-.144+.656*(cos(angle)-cos(a0))-offset*sin(angle)
         radius=(.159+.012*smooth((u-.24)/.68))*k
         depth=radius*1.048
-        rows.append([(s*(x+radius*c*sin(angle)),-.18-.055*smooth(u)+depth*d,z+radius*c*cos(angle)) for c,d in polar(44)])
+        # On the one-piece print, blend the inner palm into the body to
+        # open the narrow V at the join. Keep the outer silhouette unchanged.
+        web = .065*k**3*smooth((u-.48)/.52) if TOY else 0
+        rows.append([(s*(x+radius*c*sin(angle)-web*min(c,0)**2),-.18-.055*smooth(u)+depth*d,z+radius*c*cos(angle)) for c,d in polar(44)])
         f=smooth((u-.11)/.61)
         g=smooth((u-.56)/.44)
         indexes.extend([{'Arm'+suffix:1-f,'Elbow'+suffix:f*(1-g),'Hand'+suffix:f*g}]*44)

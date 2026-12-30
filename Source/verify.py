@@ -1,6 +1,6 @@
 """Headless Blender import smoke checks for the distributed character files."""
 import os
-import bpy,json
+import bpy,json,bmesh,math
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 for form in os.getenv('FORMS', 'Basic Mini Full').split():
@@ -23,6 +23,17 @@ for form in os.getenv('FORMS', 'Basic Mini Full').split():
         assert len(objs)==(8 if form=='Basic' else 16)
         assert len(rig.pose.bones)==len(info['controls'])
         if ext!='lite':assert all(o.data.uv_layers for o in objs)
+        if ext=='blend' and form!='Basic':
+            # Protect the white rim from folding back on itself, and the
+            # continuous mitten from developing a sharp notch at the thumb.
+            for part,limit in [('Face',90),('Arm.L',40),('Arm.R',40)]:
+                mesh=bmesh.new()
+                mesh.from_mesh(s.objects[part].data)
+                mesh.normal_update()
+                assert all(e.is_manifold for e in mesh.edges),part
+                peak=math.degrees(max(e.calc_face_angle() for e in mesh.edges))
+                mesh.free()
+                assert peak<limit,(form,part,'surface crease',peak)
         if form=='Basic':assert not any('Arm.' in b.name or 'Foot.' in b.name for b in rig.pose.bones)
         actions=[a for a in bpy.data.actions if any('pose.bones' in f.data_path for f in a.fcurves)]
         assert len(actions)==len(info['loopFrames']),[a.name for a in actions]

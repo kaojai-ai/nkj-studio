@@ -29,10 +29,10 @@ from print_models import floor_regions, require, solid  # Reuse the single-piece
 # The origin of each frame is its flat annular seat. Local +Z points into the
 # shell. The flat of each D is on -Y in this frame. R/L are character sides.
 FRAMES = {
-    "Leg.R": ([-11.45, -0.33, 28.55], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
-    "Leg.L": ([13.95, -1.20, 30.14], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
-    "Arm.R": ([-27.51, -3.67, 47.86], [[0, 0, 1], [1, 0, 0], [0, 1, 0]]),
-    "Arm.L": ([27.01, -5.91, 47.96], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]),
+    "Leg.R": ([-12.00, 2.20, 29.65], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
+    "Leg.L": ([14.25, 1.40, 31.24], [[1, 0, 0], [0, 1, 0], [0, 0, 1]]),
+    "Arm.R": ([-27.51, -5.90, 48.25], [[0, 0, 1], [1, 0, 0], [0, 1, 0]]),
+    "Arm.L": ([27.01, -7.95, 48.50], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]),
 }
 FILES = {
     "Shell": "01-Shell", "Leg.R": "02-Leg-R", "Leg.L": "03-Leg-L",
@@ -76,7 +76,8 @@ def load(archive):
                 hashed.update(data)
                 path.write_bytes(data)
                 items[path.stem] = solid(path)
-    require(len(items) == 15, "Expected 15 Wave components with smooth one-piece arms")
+    expected = {"Shell", "Face", "Eye.L", "Eye.R", "Smile", "Antenna-Stem", "Antenna-Tip", *FRAMES}
+    require(set(items) == expected, f"Unexpected Wave part set. Check {sorted(set(items) ^ expected)}")
     zmin = min(a.bounding_box()[2] for a in items.values())
     zmax = max(a.bounding_box()[5] for a in items.values())
     scale = (HEIGHT + TRIM) / (zmax - zmin)

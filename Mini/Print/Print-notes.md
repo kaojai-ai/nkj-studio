@@ -1,8 +1,8 @@
 # N'KaoJai · Mini · 100 mm
 
-Open [Mini-100mm.3mf](Mini-100mm.3mf) for a single solid with teal and white surface assignments. Use [Mini-100mm.stl](Mini-100mm.stl) for a single-color print or hand painting. The figure measures **88.79 mm wide, 43.06 mm deep and 100 mm tall**. Keep Z upright, the face toward −Y and the scale at 100%.
+Open [Mini-100mm.3mf](Mini-100mm.3mf) for a single solid with teal and white surface assignments. Use [Mini-100mm.stl](Mini-100mm.stl) for a single-color print or hand painting. The figure measures **91.81 mm wide, 44.52 mm deep and 100 mm tall**. Keep Z upright, the face toward −Y and the scale at 100%.
 
-Mini uses Full’s shell, face and antenna, with compact arms and short, close-set feet. In this neutral pose the speech point stays in front of the right foot. The hidden tops of the leg sockets extend 0.48 mm farther into the shell for a smooth printed joint. The print model trims 0.80 mm from the rounded lower contours to widen the two contact patches. Each foot has a single flat bottom and both soles sit on the same plane.
+Mini uses Full’s shell, face and antenna, with compact arms and short, close-set feet. In this neutral pose the speech point stays in front of the right foot. A small fillet joins each inner palm to the shell to close the narrow crease under the arm. The print model trims 0.80 mm from the rounded lower contours to widen the two contact patches. Each foot has a single flat bottom and both soles sit on the same plane.
 
 ## Finish and support
 
@@ -12,7 +12,7 @@ Mini uses Full’s shell, face and antenna, with compact arms and short, close-s
 
 ## Validation
 
-The [geometry report](Mini-100mm.json) records one watertight body, 480.03 mm² of build plate contact and an 8.58 mm static balance margin at uniform density. Supports, infill, paint and material choices can change the balance.
+The [geometry report](Mini-100mm.json) records one watertight body, 509.83 mm² of build plate contact and an 8.78 mm static balance margin at uniform density. Supports, infill, paint and material choices can change the balance.
 
 This is a digital display prototype. Verify the fit, finish, balance and strength with a physical proof before production. Child safety, drop resistance, mold release and materials have not been tested.
 

@@ -1,6 +1,6 @@
 # N'KaoJai · Full · 100 mm
 
-Open **Full-100mm.3mf** for a single solid with teal and white surface assignments. Use **Full-100mm.stl** for a single-color print or hand painting. If prompted, select millimeters. Keep Z upright, with the face toward −Y. Check that the total height reads 100 mm before slicing.
+Open **Full-100mm.3mf** for a single solid with teal and white surface assignments. Use **Full-100mm.stl** for a single-color print or hand painting. If prompted, select millimeters. Keep Z upright, with the face toward −Y. At 100% scale the figure measures **103.92 mm wide, 38.57 mm deep and 100 mm tall**.
 
 The **Wave** pose stands on two straight legs and broad, domed toes. Each foot has one flat sole. A 0.10 mm leveling cut keeps both feet on the same plane. Allow removable supports beneath the hands, the shell and the front speech point. The point should stay clear of the leg.
 
