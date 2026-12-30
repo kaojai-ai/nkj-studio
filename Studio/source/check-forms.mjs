@@ -61,6 +61,29 @@ function checkProfile(model,id){
   assert(near(tip.max.x-tip.min.x,.5),id+" antenna ball");
 }
 
+// The Studio silhouette keeps its original height and tip position.
+function checkTail(model,id,form){
+  const center=form==="Full"?1.73:1.307;
+  for(const [name,rows,tip] of [["Shell",[12,13],90.81],["Face",[12],86.12]]){
+    const mesh=model.meshes.find(m=>m.name.replace(/_\d+$/,"")===name);
+    const p=mesh.geometry.attributes.position;
+    const vertices=loftGrid(mesh.geometry).vertices;
+    for(const row of rows){
+      const ids=vertices.slice(row*126,(row+1)*126);
+      const check=(value,target)=>assert(Math.abs(value-target)<.01,
+        [id,form,name,row,value,"expected",target].join(" "));
+      if(row===12)check(42.5+50*(center-Math.min(...ids.map(i=>p.getY(i)))),tip);
+      for(const [from,to,angle] of [[16,21,90],[36,28,135]]){
+        const step=Math.sign(to-from);
+        for(let i=from;i!==to;i+=step){
+          const a=ids[i],b=ids[i+step];
+          check(Math.atan2(p.getY(a)-p.getY(b),p.getX(b)-p.getX(a))*180/Math.PI,angle);
+        }
+      }
+    }
+  }
+}
+
 // Compare actual vertex coordinates. A GLB may duplicate UV seams differently,
 // so recover the same loft indices used by Studio's form transition.
 function checkHeads(mini,full,id){
@@ -110,6 +133,7 @@ for(const [id,cast] of Object.entries(CAST)){
     const b=readFileSync(new URL("../../"+directory+"/"+form+".glb",import.meta.url));
     const m=await loadModel(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),form);
     models.push(m);
+    if(form!=="Basic")checkTail(m,id,form);
     if(form==="Full")checkProfile(m,id);
     assert.equal(m.clips.length,[19,28,29][i]);
     assert(m.signal&&m.speech);

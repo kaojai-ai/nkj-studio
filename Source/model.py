@@ -134,8 +134,41 @@ def contour(name,p):
             x*=1-.031*h*h-.051*y*y
             z=Z+h*(1-.036*x*x-.044*y*y)
     return x,y,z
+def align_tail(vertices, shell):
+    # Correct the two straight spans after the shell has been rounded.
+    # Keep the Studio tip and the two body joins fixed. Only X changes.
+    # The front contours share the same 126 samples in profile().
+    # A 135° edge rises one unit per horizontal unit.
+    for row in range(17 if shell else 22):
+        start = row*126
+        weight = (smooth((row-2)/4)*smooth((16-row)/3) if shell
+                  else smooth((row-6)/5)*smooth((21-row)/7))
+        if not weight:continue
+        def place(i,target):
+            x,y,z=vertices[start+i]
+            vertices[start+i]=(mix(x,target,weight),y,z)
+        # Left edge is vertical. Round into it without a hook at the root.
+        root=vertices[start+12][0]
+        left=vertices[start+21][0]
+        for i in range(13,16):
+            place(i,mix(left,root,((16-i)/4)**2))
+        for i in range(16,21):
+            place(i,left)
+        # Rotate the diagonal about its existing contact with the tip.
+        x,_,z=vertices[start+28]
+        for i in range(29,37):
+            u,_,v=vertices[start+i]
+            target=x+v-z
+            place(i,target)
+        # Ease the horizontal correction back to zero at the body join.
+        delta=target-u
+        for i in range(37,40):
+            place(i,vertices[start+i][0]+delta*smooth((40-i)/4))
+
 def mesh(name,verts,faces,mat=fabric,weight='Shell'):
     verts=[contour(name,p) for p in verts]
+    if LIMBED and name in ("Shell","Face"):
+        align_tail(verts,name=="Shell")
     me=bpy.data.meshes.new(name)
     me.from_pydata(verts,[],faces)
     me.update()
