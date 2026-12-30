@@ -26,11 +26,17 @@ D=destination/'Cast'/CAST if CAST else destination/FORM
 Z={'Basic':1.16, 'Mini':1.307, 'Full':1.73}[FORM]
 # The shell spans two Blender units. The Full Form brief uses W=100.
 UNIT = .02
+# Lab dimensions. The foot and leg share a center line.
+LEG_Y = 3*UNIT  # Set the stance back to clear the speech tail during Bounce.
+LEG_W, LEG_D = 28*UNIT, 29*UNIT
+FOOT_W, FRONT, REAR = 38*UNIT, 32*UNIT, 16*UNIT
+PEAK, RISE, ROUND = .30, 19.5*UNIT, 3*UNIT
+STEM_BASE, STEM_TOP, STEM_H = 16*UNIT, 12*UNIT, 8*UNIT
 BALL = 12.5 * UNIT
-TIP_Z = .85 + 8 * UNIT + BALL if LIMBED else 1.136
+TIP_Z = .85 + STEM_H + BALL if LIMBED else 1.136
 # Align the shank center and the foot control with the same stance.
 def leg_center(z):
-    return 21*UNIT + (.88 - max(z, 19.5*UNIT*.32))*math.tan(radians(8))
+    return 21*UNIT + (.88 - max(z, RISE*.32))*math.tan(radians(8))
 
 # Give the floating tie enough room through the deepest recoil.
 HOVER=.18 if CAST=='KaoPro' and not LIMBED else 0.
@@ -330,7 +336,8 @@ def antenna():
     if LIMBED:
         # Straight frustum, diameter 16 at the shell and 12 at the ball.
         # Continue the same slope into both surfaces to hide the end caps.
-        stem = [(h, .16 - .25 * (h - .85)) for h in (.79, .85, 1.01, 1.08)]
+        stem = [(.85 + t*STEM_H, mix(STEM_BASE, STEM_TOP, t)/2)
+                for t in (-3/8, 0, 1, 1+3.5/8)]
     else:
         # Preserve Basic's shorter flared post.
         profile = [(.752,.16),(.843,.16),(.86,.151),(.888,.13),(.95,.124),(1.035,.119),(1.12,.123),(1.18,.13)]
@@ -346,48 +353,57 @@ def antenna():
             h += .099*(1-smooth((h+.099-.8)/.31))
         rows.append([(BALL*cos(a)*x,BALL*cos(a)*y,Z+h) for x,y in polar(48)])
     loft('Antenna • Tip',rows,fabric,'Tip')
+def boot_profile():
+    # Each section is (height, half width, front, back). Sampling only
+    # controls tessellation. All distances come from the Lab dimensions.
+    toe, crest = -FRONT, mix(-FRONT, REAR, PEAK)
+    w, depth = LEG_W/2, LEG_D/2
+    ankle = RISE + ROUND
+    assert 2*ROUND < RISE and toe < crest < -depth and depth < REAR and ankle < .556
+    # Quarter circle from the flat contact patch into the side wall.
+    yield 0, FOOT_W/2-2*ROUND, toe+2*ROUND, REAR-2*ROUND
+    for i in range(6):
+        a = i*pi/10
+        inset = ROUND*(1-sin(a))
+        yield ROUND*(1-cos(a)), FOOT_W/2-inset, toe+inset, REAR-inset
+    # Quarter ellipse to the crest, then a tangent arc into the shank.
+    # The heel and width ease continuously through both arcs.
+    def section(z, front):
+        t = smooth((z-ROUND)/(ankle-ROUND))
+        return z, mix(FOOT_W/2, w, t), front, mix(REAR, depth, t)
+    for i in range(9):
+        a = i*pi/16
+        yield section(mix(2*ROUND, RISE, sin(a)), mix(crest, toe, cos(a)))
+    for i in range(1,6):
+        a = i*pi/10
+        yield section(ankle-ROUND*cos(a), mix(crest, -depth, sin(a)))
+    # Knee bend, hip, and hidden cap.
+    for z in (.556, .96, 1.16):
+        yield z, w, -depth, depth
+
 def limbs(s,side):
     suffix='.'+side
-    # One continuous boot and shank. The flat sole spans 32 forward
-    # and 16 back. The instep crests 30% of the way from toe to heel.
-    toe, heel = -32*UNIT, 16*UNIT
-    crest = mix(toe, heel, .30)
-    height = 19.5*UNIT
-    # Front height, rear height, half width, front and back of each ring.
-    profile = [
-        (0, 0, .22, -.45, .15),
-        (0, 0, .32, -.56, .25),
-        (.012, .012, .367, -.623, .30),
-        (.065, .065, .38, toe, heel),
-        (.18, .155, .38, toe, heel),
-        (.27, .20, .37, -.616, .317),
-        (.335, .22, .352, -.56, .313),
-        (.375, .25, .335, -.469, .308),
-        (height, .28, .318, crest, .303),
-        (.392, .32, .294, -.27, .245),
-        # A straight shank matching the hip socket. Keep a knee ring for bending.
-        *((z, z, .28, -.224, .176) for z in (.435, .556, .96)),
-        (1.16, 1.16, .15, -.13, .08),
-    ]
     rows=[]
-    for front_z, back_z, radius, front, back in profile:
-        row=[]
-        for c,d in polar(48):
-            u=(d+1)/2
-            z=mix(front_z,back_z,u)
-            x=leg_center(z)
-            row.append((s*(x+radius*c),mix(front,back,u),z))
-        rows.append(row)
+    for z, radius, front, back in boot_profile():
+        x=leg_center(z)
+        # Join two half ellipses at the leg axis. Extending the toe never
+        # moves the heel or the widest point on either side of the ankle.
+        rows.append([(s*(x+radius*c), LEG_Y+d*(back if d>0 else -front), z)
+                     for c,d in polar(48)])
     def legweights(p):
         # The raised forefoot is rigid with the sole. Bend above the instep.
         f=min(1,max(0,(p[2]-.272)/.56))
-        f*=1-smooth((-p[1]-.285)/.18)*(1-smooth((p[2]-.47)/.19))
+        f*=1-smooth((LEG_Y-p[1]-.285)/.18)*(1-smooth((p[2]-.47)/.19))
         return {'Foot'+suffix:(1-f)**2,'Shin'+suffix:2*f*(1-f),'Thigh'+suffix:f*f}
     loft('Leg'+suffix,rows,fabric,legweights)
-    # Only a fine contact line remains at the four flush-fitting joints.
     rows=[]
-    for dz,rx,ry in [(-.055,.278,.212),(-.051,.296,.23),(-.045,.31,.241),(-.037,.317,.253),(-.022,.319,.258),(.01,.318,.259),(.04,.309,.262),(.077,.296,.23)]:
-        rows.append([(s*(.418+rx*c),-.024+ry*.876*d,Z-.818+dz*.815+.05*max(0,c)**2+.036*d*d) for c,d in polar(48)])
+    # Rounded collar follows the same cross section as the leg.
+    for i in range(8):
+        a = pi*i/7
+        z = Z-.79-.045*cos(a)
+        rim = .012*sin(a)
+        rows.append([(s*(leg_center(z)+(LEG_W/2+rim)*c), LEG_Y+(LEG_D/2+rim)*d,
+                      z+.05*max(0,c)**2+.036*d*d) for c,d in polar(48)])
     loft('Socket.Leg'+suffix,rows,seam,'Shell')
     rows=[]
     for dx,r in [(-.121,.19),(-.071,.219),(-.025,.231),(.004,.239),(.02,.237),(.034,.229),(.046,.21),(.053,.185)]:

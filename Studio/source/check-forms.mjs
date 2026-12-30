@@ -17,14 +17,35 @@ function checkProfile(model,id){
     return Array.from({length:p.count},(_,i)=>new Vector3().fromBufferAttribute(p,i));
   }
   for(const side of [/^LegL$/,/^LegR$/]){
-    const leg=points(side),box=new Box3().setFromPoints(leg);
+    const leg=points(side);
+    for(const p of leg)p.z+=.06; // Measure relative to the inset leg axis.
+    const box=new Box3().setFromPoints(leg);
     assert(near(box.min.y,0)&&near(box.min.z,-.32)&&near(box.max.z,.64),id+" foot bounds");
-    const shank=leg.filter(p=>p.y>.43&&p.y<1);
-    assert(shank.length&&shank.every(p=>p.z>=-.17601&&p.z<=.22401),id+" shank depth");
-    for(const y of [.435,.556,.96]){
-      const ring=new Box3().setFromPoints(shank.filter(p=>near(p.y,y)));
-      assert(near(ring.max.x-ring.min.x,.56)&&near(ring.min.z,-.176)&&near(ring.max.z,.224),
+    const rings=new Map();
+    for(const point of leg){
+      const y=point.y.toFixed(5);
+      if(!rings.has(y))rings.set(y,new Box3());
+      rings.get(y).expandByPoint(point);
+    }
+    const levels=[...rings.keys()].map(Number).sort((a,b)=>a-b);
+    const ring=y=>rings.get(y.toFixed(5));
+    const width=y=>ring(y).max.x-ring(y).min.x;
+    assert(near(width(.06),.76),id+" foot width");
+    for(const y of [.45,.556,.96]){
+      assert(near(width(y),.56)&&near(ring(y).min.z,-.29)&&near(ring(y).max.z,.29),
         id+" straight shank at "+y);
+    }
+    // A single smooth heel from the sole radius to the ankle, with no lip.
+    for(const y of levels.filter(y=>y>=.06&&y<=.45)){
+      const t=(y-.06)/(.45-.06);
+      const ease=t*t*(3-2*t);
+      assert(near(ring(y).min.z,-.32+.03*ease),id+" heel at "+y);
+      assert(near(width(y),.76-.20*ease),id+" ankle width at "+y);
+    }
+    for(const p of leg){
+      const bounds=ring(p.y);
+      if(near(p.x,bounds.min.x)||near(p.x,bounds.max.x))
+        assert(near(p.z,0),id+" widest point drifted away from the ankle axis");
     }
     const sole=new Box3().setFromPoints(leg.filter(p=>near(p.y,0)));
     assert(sole.max.z-sole.min.z>.75,id+" flat sole");

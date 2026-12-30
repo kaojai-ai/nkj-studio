@@ -30,9 +30,9 @@ if FULL:
         bone('Elbow'+suf,s*1.215,-.225,Z-.382,'Arm'+suf,.21)
         bone('Hand'+suf,s*1.312,-.218,Z-.614,'Elbow'+suf,.18)
         bone('Thumb'+suf,s*1.121,-.345,Z-.80,'Hand'+suf,.09)
-        bone('Thigh'+suf,s*leg_center(.92),-.024,.92,'Root',.26)
-        bone('Shin'+suf,s*leg_center(.556),-.024,.556,'Thigh'+suf,.2)
-        bone('Foot'+suf,s*leg_center(.245),-.085,.245,'Shin'+suf,.25)
+        bone('Thigh'+suf,s*leg_center(.92),LEG_Y,.92,'Root',.26)
+        bone('Shin'+suf,s*leg_center(.556),LEG_Y,.556,'Thigh'+suf,.2)
+        bone('Foot'+suf,s*leg_center(.245),LEG_Y-.061,.245,'Shin'+suf,.25)
 bpy.ops.object.mode_set(mode='OBJECT')
 # Generated wire shapes are stored with the rig and never exported.
 widgets=collection('03   /   Control shapes    •    Hidden')
