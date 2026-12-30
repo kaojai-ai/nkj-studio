@@ -30,6 +30,7 @@ The [asset index](../character.json) includes each companion’s triangle counts
 - The original Thai recordings were remuxed to remove device metadata. Encoded audio and decoded PCM matched the supplied files. Rebuilding the three edits reproduced the WAVs, MP3s, captions and timing data. The three Thai Blender scenes each contain the same 218-frame performance with packed audio. The separate English demo is synthesized.
 - The decoded audio in the 24 individual speaking clips and the combined [Thai film](../Thai.mp4) matched the corresponding WAVs at the same start time. The lowest waveform correlation was 0.9988. A VP9 alpha check covered all 2,102 frames across the 23 transparent clips. At a 14% opacity threshold, the closest silhouette stayed 34 pixels from a frame edge at 768 × 768.
 - For N’KaoJai, N’KaoOk and N’KaoPro, **SpeakSoft** is the only speech control. The four recorded takes have five, two, six and eleven smooth lifts for Thai hello, Thai tagline, Thai help and English intro respectively. The tests cover the timing curves, circle eyes, natural pauses and single-stroke controls. N’KaoPan’s master files and original recorded weights are unchanged.
+- Across all 1,302 frames of the twelve N’KaoJai dialogue MP4s, the smile stayed connected and its center stayed below both ends. Measured relative to the line between the eyes, the width held between 63% and 66% of the distance between their centers.
 
 ## Fabrication and limits
 
